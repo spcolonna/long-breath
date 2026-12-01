@@ -4042,4 +4042,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signSealHint => 'Among the rocks, a stone door with a lock.';
+
+  @override
+  String get bambooName => 'Bamboo';
+
+  @override
+  String bambooLine(int n) {
+    return 'Bamboo: you start the fight with $n Guard; every foe, even more covered.';
+  }
+
+  @override
+  String stageRuleTitle(String name) {
+    return 'Stage rule · $name';
+  }
+
+  @override
+  String stageRuleBamboo(int n) {
+    return 'You and your foes start every fight behind bamboo: you with $n Guard, them with far more. Use the first turn to set up; your blows land better from the second on.';
+  }
+
+  @override
+  String stageRuleBells(int n) {
+    return 'In fights a bell tolls every $n turns and strikes everyone. Have Guard up when it rings.';
+  }
+
+  @override
+  String stageRuleThinAir(int n) {
+    return 'Every fight starts with $n less Breath per turn until you Breathe. Breathing early pays off.';
+  }
 }

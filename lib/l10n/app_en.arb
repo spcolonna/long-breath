@@ -1042,5 +1042,46 @@
   "signSmokeHint": "Smoke rises between the trees: someone lit a fire.",
   "signBellsHint": "A little bell rings, like loaded mules.",
   "signBannerHint": "A torn banner marks the passage of someone strong.",
-  "signSealHint": "Among the rocks, a stone door with a lock."
+  "signSealHint": "Among the rocks, a stone door with a lock.",
+  "bambooName": "Bamboo",
+  "bambooLine": "Bamboo: you start the fight with {n} Guard; every foe, even more covered.",
+  "@bambooLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stageRuleTitle": "Stage rule · {name}",
+  "@stageRuleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageRuleBamboo": "You and your foes start every fight behind bamboo: you with {n} Guard, them with far more. Use the first turn to set up; your blows land better from the second on.",
+  "@stageRuleBamboo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stageRuleBells": "In fights a bell tolls every {n} turns and strikes everyone. Have Guard up when it rings.",
+  "@stageRuleBells": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stageRuleThinAir": "Every fight starts with {n} less Breath per turn until you Breathe. Breathing early pays off.",
+  "@stageRuleThinAir": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

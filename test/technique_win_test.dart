@@ -48,7 +48,7 @@ void main() {
       s.copyWith(
         style: Style.snake,
         flow: CombatEngine.flowMax,
-        enemy: s.enemy.copyWith(hp: 1),
+        enemy: s.enemy.copyWith(hp: 1, guard: 0),
       ),
     );
     await settle();

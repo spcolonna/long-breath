@@ -129,7 +129,13 @@ class MapScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            _RunHeader(run: run, altitude: engine.altitudeOf(run)),
+            _RunHeader(
+              run: run,
+              altitude: engine.altitudeOf(run),
+              rule: run.stage < data.balance.stages.length
+                  ? data.balance.stages[run.stage].rule
+                  : null,
+            ),
             Expanded(
               child: _PathView(run: run, available: available),
             ),
@@ -708,9 +714,12 @@ Future<void> _confirmAbandon(BuildContext context, WidgetRef ref) async {
 }
 
 class _RunHeader extends StatelessWidget {
-  const _RunHeader({required this.run, required this.altitude});
+  const _RunHeader({required this.run, required this.altitude, this.rule});
 
   final RunState run;
+
+  /// La regla propia de la etapa.
+  final StageRuleDef? rule;
 
   /// Metros a los que está el discípulo.
   final int altitude;
@@ -763,6 +772,7 @@ class _RunHeader extends StatelessWidget {
           // El arma y los talismanes de la subida; tocarlos explica qué hacen.
           WeaponChip(id: run.weapon, level: run.weaponLevel, style: run.style),
           Expanded(child: TalismanRow(ids: run.talismans, wrap: false)),
+          if (rule case final r?) StageRuleSeal(rule: r),
           Text(
             meters(altitude),
             style: const TextStyle(

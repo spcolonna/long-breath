@@ -108,6 +108,7 @@ class CombatController extends Notifier<CombatView?> {
           ? ref.read(dataProvider).balance.rooms.shuangWeaken
           : 0,
       breathToll: room?.toll == PathToll.breath ? room!.tollCost : 0,
+      stageRule: true,
     );
     state = CombatView(
       state: r.state,

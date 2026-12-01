@@ -145,3 +145,11 @@ Si llega a 0, el próximo turno empieza con −2 de Aliento (mínimo 0) y la Est
 - No usa nada de la partida: ni meridianos, ni escuela, ni hilos, ni cultivo, ni Discípulo Perdido, ni herencia.
 - Un solo intento por día; abandonarlo cuenta como jugado.
 - No deja aliento, loto, jade, maestría ni Picos. Guarda jugados, cumbres y piso más alto por camino, y la racha de días seguidos.
+
+## Regla propia de cada etapa (01/12)
+- Cada etapa trae una regla que vale en todas sus peleas de la subida (no en lecciones). Se ve como sello en la barra del mapa (tocarlo la explica), en la ficha del combate y, al superar una etapa, se anuncia la de la siguiente.
+- **Bosque · Bambú (竹):** arrancás cada pelea con 2 de Guardia y cada rival (también los de las oleadas) con 12. Solo cubre el primer golpe de cada lado.
+- **Monasterio · Campana (钟):** toda pelea sin otra condición de sala tiene la campana (cada 3 turnos golpea a todos; la Guardia la frena).
+- **Cumbre · Aire fino (薄):** 1 de Aliento menos por turno hasta que respirás en esa pelea. Se suma al del Pico 8.
+- Datos: `rule` de cada etapa en `run.stages` (`{"id": "bamboo", "value": 2, "enemy": 12}`).
+

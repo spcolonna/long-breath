@@ -358,7 +358,8 @@ FightLog playFight(CombatEngine engine, Bot bot, List<CombatCard> deck,
           room: room,
           challenge: challenge,
           weakenPct: weakenPct,
-          breathToll: breathToll)
+          breathToll: breathToll,
+          stageRule: true)
       .state;
   var steps = 0;
   while (!s.isOver && s.turn <= 40 && steps++ < 3000) {

@@ -14,6 +14,155 @@ const challengeColor = Palette.gold;
 const picoRuleColor = Palette.structure;
 const thinAirHanzi = '薄';
 
+/// Color, carácter y textos de la regla propia de cada etapa.
+const stageRuleColor = Palette.jade;
+String stageRuleHanzi(StageRule r) => switch (r) {
+  StageRule.bamboo => '竹',
+  StageRule.bells => '钟',
+  StageRule.thinAir => thinAirHanzi,
+};
+
+/// Nombre y explicación de la regla de la etapa.
+(String, String) stageRuleTexts(
+  StageRuleDef rule,
+  AppLocalizations t,
+  String bellName,
+  int bellEvery,
+) => switch (rule.kind) {
+  StageRule.bamboo => (t.bambooName, t.stageRuleBamboo(rule.value)),
+  StageRule.bells => (bellName, t.stageRuleBells(bellEvery)),
+  StageRule.thinAir => (t.thinAirName, t.stageRuleThinAir(rule.value)),
+};
+
+/// La regla de la etapa con su sello: título y explicación (etapa superada,
+/// hoja del mapa).
+class StageRuleNote extends ConsumerWidget {
+  const StageRuleNote({super.key, required this.rule});
+
+  final StageRuleDef rule;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final text = ref.watch(textProvider);
+    final (name, body) = stageRuleTexts(
+      rule,
+      t,
+      text.room(RoomRule.bell, 'name'),
+      ref.watch(dataProvider).balance.rooms.bellEvery,
+    );
+    return Semantics(
+      container: true,
+      label: '${t.stageRuleTitle(name)}. $body',
+      child: ExcludeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _RuleSeal(rule: rule.kind, size: 34),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    t.stageRuleTitle(name),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: stageRuleColor,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    body,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      color: Palette.text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Sello chico de la regla de la etapa (barra del mapa); tocarlo la
+/// explica.
+class StageRuleSeal extends ConsumerWidget {
+  const StageRuleSeal({super.key, required this.rule});
+
+  final StageRuleDef rule;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final (name, _) = stageRuleTexts(
+      rule,
+      t,
+      ref.watch(textProvider).room(RoomRule.bell, 'name'),
+      0,
+    );
+    return Semantics(
+      button: true,
+      label: t.stageRuleTitle(name),
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => showModalBottomSheet<void>(
+            context: context,
+            backgroundColor: Palette.surface,
+            builder: (_) => SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                child: StageRuleNote(rule: rule),
+              ),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: _RuleSeal(rule: rule.kind, size: 22),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RuleSeal extends StatelessWidget {
+  const _RuleSeal({required this.rule, required this.size});
+
+  final StageRule rule;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: stageRuleColor.withValues(alpha: 0.14),
+      border: Border.all(color: stageRuleColor.withValues(alpha: 0.75)),
+    ),
+    child: Text(
+      stageRuleHanzi(rule),
+      style: TextStyle(
+        fontFamily: Fonts.display,
+        fontSize: size * 0.58,
+        height: 1,
+        color: stageRuleColor,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
 /// Color y carácter de las marcas de la memoria: la revancha (仇) y el
 /// atajo de Shuang (霜, su cinta celeste).
 Color markColor(NodeMark m) => switch (m) {
@@ -98,10 +247,14 @@ class TrialLines extends ConsumerWidget {
     this.mark,
     this.markLine,
     this.thinAir = 0,
+    this.cover = 0,
   });
 
   /// Aire fino de los Picos (Aliento de menos por turno hasta respirar).
   final int thinAir;
+
+  /// Bambú del bosque: Guardia con la que arrancás.
+  final int cover;
 
   final RoomRule? rule;
   final Challenge? challenge;
@@ -113,7 +266,11 @@ class TrialLines extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (rule == null && challenge == null && markLine == null && thinAir <= 0) {
+    if (rule == null &&
+        challenge == null &&
+        markLine == null &&
+        thinAir <= 0 &&
+        cover <= 0) {
       return const SizedBox.shrink();
     }
     final t = AppLocalizations.of(context);
@@ -156,6 +313,12 @@ class TrialLines extends ConsumerWidget {
             roomColor,
             Text(text.room(rule!, 'hanzi')),
             '${text.room(rule!, 'name')}: ${text.room(rule!, 'text')}',
+          ),
+        if (cover > 0)
+          line(
+            stageRuleColor,
+            Text(stageRuleHanzi(StageRule.bamboo)),
+            t.bambooLine(cover),
           ),
         if (thinAir > 0)
           line(picoRuleColor, const Text(thinAirHanzi), t.thinAirLine(thinAir)),
@@ -211,6 +374,7 @@ class TrialChip extends ConsumerWidget {
               challenge: challenge,
               jade: 0,
               thinAir: thin,
+              cover: trial.cover,
             ),
           ),
         ),
@@ -225,6 +389,8 @@ class TrialChip extends ConsumerWidget {
                     ? roomColor
                     : challenge != null
                     ? cColor
+                    : trial.cover > 0
+                    ? stageRuleColor
                     : picoRuleColor)
                 .withValues(alpha: 0.7),
           ),
@@ -253,8 +419,30 @@ class TrialChip extends ConsumerWidget {
                 ),
               ),
             ],
-            if (thin > 0) ...[
+            if (trial.cover > 0) ...[
               if (rule != null) const SizedBox(width: 8),
+              Text(
+                stageRuleHanzi(StageRule.bamboo),
+                style: const TextStyle(
+                  fontFamily: Fonts.display,
+                  fontSize: 15,
+                  height: 1,
+                  color: stageRuleColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                t.bambooName,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: Palette.text,
+                ),
+              ),
+            ],
+            if (thin > 0) ...[
+              if (rule != null || trial.cover > 0) const SizedBox(width: 8),
               const Text(
                 thinAirHanzi,
                 style: TextStyle(
@@ -275,7 +463,8 @@ class TrialChip extends ConsumerWidget {
                 ),
               ),
             ],
-            if ((rule != null || thin > 0) && challenge != null)
+            if ((rule != null || thin > 0 || trial.cover > 0) &&
+                challenge != null)
               const SizedBox(width: 8),
             if (challenge != null) ...[
               AnimatedSwitcher(

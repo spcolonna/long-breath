@@ -12,6 +12,7 @@ import '../controllers/run_controller.dart';
 import '../labels.dart';
 import '../providers.dart';
 import '../theme.dart';
+import '../widgets/trial_widgets.dart';
 import '../widgets/paper_panel.dart';
 import '../widgets/scroll_panel.dart';
 import '../widgets/game_icon.dart';
@@ -374,6 +375,16 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
                                             height: 1.4,
                                           ),
                                         ),
+                                        if (run.stage + 1 < stages.length &&
+                                            next.rule != null)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 12,
+                                            ),
+                                            child: StageRuleNote(
+                                              rule: next.rule!,
+                                            ),
+                                          ),
                                         if (nextFury > doneFury)
                                           _FuryWarning(
                                             fury: nextFury,

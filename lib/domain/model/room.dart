@@ -140,6 +140,47 @@ class TollsDef {
         );
 }
 
+/// La regla propia de cada etapa: vale en todas sus peleas y obliga a
+/// adaptar el mazo (bambú del bosque, campana del monasterio, aire fino de
+/// la cumbre).
+enum StageRule {
+  bamboo,
+  bells,
+  thinAir;
+
+  static StageRule? parse(String? s) =>
+      values.where((v) => v.name == s).firstOrNull;
+}
+
+/// [StageRule] con su intensidad: Guardia de cobertura del bambú o Aliento
+/// de menos del aire fino (la campana usa el daño de `run.rooms`).
+class StageRuleDef {
+  const StageRuleDef(this.kind, [this.value = 1, int? enemy])
+    : enemy = enemy ?? value;
+
+  final StageRule kind;
+  final int value;
+
+  /// Bambú: cobertura de cada rival (por defecto, la misma que la tuya).
+  final int enemy;
+
+  static StageRuleDef? fromJson(Object? j) => switch (j) {
+    final Map<String, dynamic> m => switch (StageRule.parse(m['id'] as String?)) {
+      final k? => StageRuleDef(
+        k,
+        m['value'] as int? ?? 1,
+        m['enemy'] as int?,
+      ),
+      null => null,
+    },
+    final String id => switch (StageRule.parse(id)) {
+      final k? => StageRuleDef(k),
+      null => null,
+    },
+    _ => null,
+  };
+}
+
 /// La condición y el reto de la pelea en curso, y cómo va el reto.
 class Trial {
   const Trial({
@@ -154,6 +195,7 @@ class Trial {
     this.windDiscount = 1,
     this.fogOpening = false,
     this.thinAir = 0,
+    this.cover = 0,
   });
 
   static const none = Trial();
@@ -182,8 +224,12 @@ class Trial {
   /// (0 = no hay, o ya respiraste en esta pelea).
   final int thinAir;
 
+  /// Bambú del bosque: Guardia con la que arrancan vos y cada rival.
+  final int cover;
+
   /// Trae algo que mostrar en la ficha del combate.
-  bool get shown => room != null || challenge != null || thinAir > 0;
+  bool get shown =>
+      room != null || challenge != null || thinAir > 0 || cover > 0;
 
   /// El reto sigue en juego.
   bool get pending => challenge != null && !failed && !met;
@@ -200,6 +246,7 @@ class Trial {
     windDiscount: windDiscount,
     fogOpening: fogOpening,
     thinAir: thinAir ?? this.thinAir,
+    cover: cover,
   );
 }
 

@@ -182,6 +182,7 @@ class CombatEngine {
     int weakenPct = 0,
     // Cuesta empinada: Aliento de menos en el primer turno.
     int breathToll = 0,
+    bool stageRule = false,
   }) {
     final b = data.balance;
     final styleStats = b.statsOf(style);
@@ -192,11 +193,23 @@ class CombatEngine {
     // Los Picos se suman encima de la dificultad.
     final pm = b.picoMods(pico) +
         (stage < b.stages.length ? b.stages[stage].enemyMods : const PicoDef());
-    // Campanas de los Picos: élites y jefes pelean con la de las salas.
+    // La regla propia de la etapa (solo en la subida, no en lecciones).
+    final sr = stageRule && stage < b.stages.length
+        ? b.stages[stage].rule
+        : null;
+    final bamboo = sr?.kind == StageRule.bamboo;
+    final cover = bamboo ? sr!.value : 0;
+    final enemyCover = bamboo ? sr!.enemy : 0;
+    final stageAir = sr?.kind == StageRule.thinAir ? sr!.value : 0;
+    // Campanas de los Picos: élites y jefes pelean con la de las salas; en
+    // el monasterio, todas las peleas sin otra condición.
     final picoRoom = room ??
-        (pm.bells > 0 && data.enemy(enemyId).rank != EnemyRank.common
+        (sr?.kind == StageRule.bells ||
+                (pm.bells > 0 &&
+                    data.enemy(enemyId).rank != EnemyRank.common)
             ? RoomRule.bell
             : null);
+    final thinAir = math.max(0, pm.thinAir) + stageAir;
     int pct(int v, int p, [int extra = 0]) =>
         (v * p * (100 + extra) / 10000).round();
     final wfx = weapon == null
@@ -252,7 +265,7 @@ class CombatEngine {
         scales: enemy.scales,
         // Picos: arranca cubierto; el élite, con espinas y su segunda
         // pregunta; el jefe, con una fase de más.
-        guard: pm.enemyGuard,
+        guard: pm.enemyGuard + enemyCover,
         thorns: elite ? pm.eliteThorns + second.thorns : 0,
         regen: elite ? second.regen : 0,
         furyStep: pm.fury + (elite ? second.fury : 0),
@@ -319,12 +332,17 @@ class CombatEngine {
       retainedDiscount: styleStats.retainedDiscount + aw.retainedDiscount,
       awakened: aw,
       style: style,
-      trial: picoRoom == null && challenge == null && pm.fog <= 0 && pm.thinAir <= 0
+      trial: picoRoom == null &&
+              challenge == null &&
+              pm.fog <= 0 &&
+              thinAir <= 0 &&
+              cover <= 0
           ? Trial.none
           : Trial(
               room: picoRoom,
               fogOpening: pm.fog > 0,
-              thinAir: math.max(0, pm.thinAir),
+              thinAir: thinAir,
+              cover: cover,
               challenge: challenge,
               startHp: playerHp,
               swiftTurns: b.rooms.swiftTurns,
@@ -1797,7 +1815,9 @@ class CombatEngine {
         }
       }
     }
-    d.guard = kept;
+    // Bambú: arrancás la pelea cubierto.
+    final cover = d.turn == 1 ? d.trial.cover : 0;
+    d.guard = kept + cover;
     if (kept == 0) d.guardHeight = null;
     // Pluma de la Grulla: cada carta retenida cubre.
     if (d.retained.isNotEmpty) {

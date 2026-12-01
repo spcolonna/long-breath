@@ -66,7 +66,7 @@ void main() {
 
     // El primero queda a un golpe.
     final s = view().state;
-    combat.debugReplace(s.copyWith(enemy: s.enemy.copyWith(hp: 1)));
+    combat.debugReplace(s.copyWith(enemy: s.enemy.copyWith(hp: 1, guard: 0)));
     final uid = view().state.hand
         .firstWhere((c) {
           final p = engine.preview(view().state, c.uid);

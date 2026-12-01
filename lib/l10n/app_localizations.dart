@@ -6355,6 +6355,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Entre las rocas, una puerta de piedra con cerradura.'**
   String get signSealHint;
+
+  /// No description provided for @bambooName.
+  ///
+  /// In es, this message translates to:
+  /// **'Bambú'**
+  String get bambooName;
+
+  /// No description provided for @bambooLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Bambú: arrancás la pelea con {n} de Guardia; cada rival, todavía más cubierto.'**
+  String bambooLine(int n);
+
+  /// No description provided for @stageRuleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Regla de la etapa · {name}'**
+  String stageRuleTitle(String name);
+
+  /// No description provided for @stageRuleBamboo.
+  ///
+  /// In es, this message translates to:
+  /// **'Vos y los rivales arrancan cada pelea cubiertos por el bambú: vos con {n} de Guardia, ellos con mucha más. Usá el primer turno para prepararte; tus golpes rinden más desde el segundo.'**
+  String stageRuleBamboo(int n);
+
+  /// No description provided for @stageRuleBells.
+  ///
+  /// In es, this message translates to:
+  /// **'En las peleas repica una campana cada {n} turnos y golpea a todos. Tené Guardia cuando suene.'**
+  String stageRuleBells(int n);
+
+  /// No description provided for @stageRuleThinAir.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada pelea arranca con {n} de Aliento menos por turno, hasta que respirás. Respirar temprano rinde.'**
+  String stageRuleThinAir(int n);
 }
 
 class _AppLocalizationsDelegate

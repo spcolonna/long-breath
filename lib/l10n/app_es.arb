@@ -3562,5 +3562,46 @@
   "signSmokeHint": "Sube humo entre los árboles: alguien encendió un fuego.",
   "signBellsHint": "Suena una campanilla, como de mulas cargadas.",
   "signBannerHint": "Un estandarte rasgado marca el paso de alguien fuerte.",
-  "signSealHint": "Entre las rocas, una puerta de piedra con cerradura."
+  "signSealHint": "Entre las rocas, una puerta de piedra con cerradura.",
+  "bambooName": "Bambú",
+  "bambooLine": "Bambú: arrancás la pelea con {n} de Guardia; cada rival, todavía más cubierto.",
+  "@bambooLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stageRuleTitle": "Regla de la etapa · {name}",
+  "@stageRuleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageRuleBamboo": "Vos y los rivales arrancan cada pelea cubiertos por el bambú: vos con {n} de Guardia, ellos con mucha más. Usá el primer turno para prepararte; tus golpes rinden más desde el segundo.",
+  "@stageRuleBamboo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stageRuleBells": "En las peleas repica una campana cada {n} turnos y golpea a todos. Tené Guardia cuando suene.",
+  "@stageRuleBells": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stageRuleThinAir": "Cada pelea arranca con {n} de Aliento menos por turno, hasta que respirás. Respirar temprano rinde.",
+  "@stageRuleThinAir": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

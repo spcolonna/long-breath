@@ -4052,4 +4052,32 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get signSealHint =>
       'Entre las rocas, una puerta de piedra con cerradura.';
+
+  @override
+  String get bambooName => 'Bambú';
+
+  @override
+  String bambooLine(int n) {
+    return 'Bambú: arrancás la pelea con $n de Guardia; cada rival, todavía más cubierto.';
+  }
+
+  @override
+  String stageRuleTitle(String name) {
+    return 'Regla de la etapa · $name';
+  }
+
+  @override
+  String stageRuleBamboo(int n) {
+    return 'Vos y los rivales arrancan cada pelea cubiertos por el bambú: vos con $n de Guardia, ellos con mucha más. Usá el primer turno para prepararte; tus golpes rinden más desde el segundo.';
+  }
+
+  @override
+  String stageRuleBells(int n) {
+    return 'En las peleas repica una campana cada $n turnos y golpea a todos. Tené Guardia cuando suene.';
+  }
+
+  @override
+  String stageRuleThinAir(int n) {
+    return 'Cada pelea arranca con $n de Aliento menos por turno, hasta que respirás. Respirar temprano rinde.';
+  }
 }

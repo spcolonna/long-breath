@@ -408,3 +408,9 @@ macOS no tiene `timeout`.
 - Simulación Normal sin árbol, 300 subidas: experto 5% (antes 6%), promedio 0% (igual); llegan a la etapa 2 el 56/20% (antes 50/18%); talismanes +0,6 por subida. Sin cambio de balance que preocupe.
 - 455 tests. Falta verlo en el teléfono (largo de la etiqueta del tramo bajo la puerta, puerta apagada sin jade).
 
+## Regla propia por etapa (01/12)
+- Bosque: bambú (vos 2 de Guardia, cada rival 12, al empezar). Monasterio: campana en toda pelea sin otra condición. Cumbre: aire fino 1. Motor: `CombatEngine.start(stageRule: true)` (solo la subida y el simulador; lecciones y tests viejos sin regla). Datos: `rule` en cada etapa de `run.stages`. Detalle en `docs/reglas-implementadas.md`.
+- Vista: sello en la barra del mapa (`StageRuleSeal`), ficha 竹 en combate, `StageRuleNote` en la etapa superada para la siguiente.
+- Simulación Normal, sin árbol, 300 runs (base → con reglas): experto llega a la etapa 2 56% → 61%, a la 3 12% → 12%, gana 5% → 5%; promedio etapa 2 20% → 22%. Con 3 de Guardia para el jugador el bosque quedaba fácil (67%); la cobertura del rival casi no pesa (8 o 12 da igual), la palanca es la del jugador.
+- Test: `test/domain/stage_rule_test.dart`. Falta verlo en el teléfono (sello del mapa y ficha 竹).
+

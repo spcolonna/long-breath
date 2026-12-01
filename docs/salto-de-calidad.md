@@ -153,6 +153,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 - **Cómo medir:** que en el acto 3 de cada etapa el jugador tenga 2–3 bendiciones y que se elijan variadas.
 
 ### 3.3 Una regla propia por etapa
+> **Estado (01/12):** ✅ bambú (bosque), campana (monasterio) y aire fino (cumbre), en todas las peleas de la subida. Falta: emboscadas atadas al bambú. Ver `NOTAS.md`.
 - **Propuesta:** cada etapa enseña algo y obliga a adaptar el build.
   - **Bosque:** bambú — cobertura que frena el primer golpe y emboscadas.
   - **Monasterio:** campanas — turnos marcados que premian o castigan.

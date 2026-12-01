@@ -118,7 +118,11 @@ class StageDef {
     this.lights = const ['alba'],
     this.enemyMods = const PicoDef(),
     this.altitude = (0, 1000),
+    this.rule,
   });
+
+  /// La regla propia de la etapa (vale en todas sus peleas).
+  final StageRuleDef? rule;
 
   /// Metros al pie y en la cima de la etapa (la barra de altitud).
   final (int, int) altitude;
@@ -160,6 +164,7 @@ class StageDef {
         final List a => (a[0] as int, a[1] as int),
         _ => (0, 1000),
       },
+      rule: StageRuleDef.fromJson(j['rule']),
     );
   }
 }
