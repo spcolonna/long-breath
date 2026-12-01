@@ -42,6 +42,10 @@ enum RunPhase {
   /// la siguiente.
   stageClear,
 
+  /// El dominio de la etapa llegó a un umbral: se elige una bendición del
+  /// lugar (las opciones van en `talismanOptions`).
+  blessing,
+
   victory,
   defeat,
 }
@@ -199,6 +203,7 @@ class RunState {
     this.stageWins = 0,
     this.stageJade = 0,
     this.stageLotus = 0,
+    this.dominion = 0,
     this.feats = const {},
     this.ghost,
     this.memorial,
@@ -387,6 +392,10 @@ class RunState {
   final int stageJade;
   final int stageLotus;
 
+  /// Dominio de la etapa: puntos ganados peleando en ella. Vuelve a 0 al
+  /// subir a la siguiente.
+  final int dominion;
+
   /// Contadores de la subida para los hitos (formas, desvíos, combates
   /// sin recibir daño). Ver `feats.dart`.
   final Map<String, int> feats;
@@ -477,6 +486,7 @@ class RunState {
     int? stageWins,
     int? stageJade,
     int? stageLotus,
+    int? dominion,
     Map<String, int>? feats,
     Ghost? ghost,
     Memorial? memorial,
@@ -553,6 +563,7 @@ class RunState {
         stageWins: stageWins ?? this.stageWins,
         stageJade: stageJade ?? this.stageJade,
         stageLotus: stageLotus ?? this.stageLotus,
+        dominion: dominion ?? this.dominion,
         feats: feats ?? this.feats,
         ghost: ghost ?? this.ghost,
         memorial: memorial ?? this.memorial,
@@ -639,6 +650,7 @@ class RunState {
         'stageWins': stageWins,
         'stageJade': stageJade,
         'stageLotus': stageLotus,
+        if (dominion > 0) 'dominion': dominion,
         'feats': feats,
         'ghost': ghost?.toJson(),
         'memorial': memorial?.toJson(),
@@ -745,6 +757,7 @@ class RunState {
         stageWins: j['stageWins'] as int? ?? 0,
         stageJade: j['stageJade'] as int? ?? 0,
         stageLotus: j['stageLotus'] as int? ?? 0,
+        dominion: j['dominion'] as int? ?? 0,
         feats: {
           for (final e in ((j['feats'] as Map?) ?? const {}).entries)
             e.key as String: e.value as int,

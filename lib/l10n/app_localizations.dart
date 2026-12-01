@@ -6391,6 +6391,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cada pelea arranca con {n} de Aliento menos por turno, hasta que respirás. Respirar temprano rinde.'**
   String stageRuleThinAir(int n);
+
+  /// No description provided for @blessingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El lugar te bendice'**
+  String get blessingTitle;
+
+  /// No description provided for @blessingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Dominaste este tramo de la montaña. Elegí una bendición: dura hasta que dejes la etapa.'**
+  String get blessingHint;
+
+  /// No description provided for @talismanBlessing.
+  ///
+  /// In es, this message translates to:
+  /// **'Bendición · esta etapa'**
+  String get talismanBlessing;
+
+  /// No description provided for @dominionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio del lugar'**
+  String get dominionTitle;
+
+  /// No description provided for @dominionLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio {n} de {next}.'**
+  String dominionLine(int n, int next);
+
+  /// No description provided for @dominionFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio completo: ya tenés las bendiciones de esta etapa.'**
+  String get dominionFull;
+
+  /// No description provided for @dominionHow.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada pelea ganada suma 1 y el élite, 2. En cada umbral elegís una bendición del lugar, que dura hasta dejar la etapa.'**
+  String get dominionHow;
 }
 
 class _AppLocalizationsDelegate

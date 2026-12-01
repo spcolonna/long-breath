@@ -1083,5 +1083,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "blessingTitle": "The place blesses you",
+  "blessingHint": "You have mastered this stretch of the mountain. Pick a blessing: it lasts until you leave the stage.",
+  "talismanBlessing": "Blessing · this stage",
+  "dominionTitle": "Mastery of the place",
+  "dominionLine": "Mastery {n} of {next}.",
+  "dominionFull": "Mastery complete: you hold this stage’s blessings.",
+  "dominionHow": "Each fight you win adds 1, an elite adds 2. At each threshold you pick a blessing of the place, which lasts until you leave the stage."
 }

@@ -637,7 +637,22 @@
     "voto_firmeza": "Vow of steadfastness",
     "voto_tigre": "Vow of ferocity",
     "voto_loto": "Vow of the lotus",
-    "voto_filo": "Vow of the blade"
+    "voto_filo": "Vow of the blade",
+    "bosque_brote": "Bamboo Shoot",
+    "bosque_cana": "Supple Cane",
+    "bosque_sombra": "Forest Shade",
+    "bosque_viento": "Wind Through the Canes",
+    "bosque_rocio": "Morning Dew",
+    "templo_incienso": "Temple Incense",
+    "templo_gong": "Monastery Gong",
+    "templo_sutra": "Open Sutra",
+    "templo_zen": "Zen Stillness",
+    "templo_cuenco": "Alms Bowl",
+    "cumbre_aguila": "Eagle Dive",
+    "cumbre_nieve": "Eternal Snow",
+    "cumbre_nube": "Sea of Clouds",
+    "cumbre_sol": "Summit Sun",
+    "cumbre_pino": "Cliff Pine"
   },
   "weapons": {
     "gun": {

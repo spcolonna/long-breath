@@ -151,6 +151,7 @@
     "threads": { "baoFriendPct": 10, "pagePct": 15, "pagesPerRun": 1 },
     "awakeningChoices": 3,
     "vowChoices": 3,
+    "dominion": { "thresholds": [4, 8], "win": 1, "elite": 2, "choices": 3 },
     "stages": [
       {
         "id": "qianyunshan", "hanzi": "千云山", "pinyin": "Qiān Yún Shān", "rule": { "id": "bamboo", "value": 2, "enemy": 12 },

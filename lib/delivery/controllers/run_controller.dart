@@ -376,6 +376,9 @@ class RunController extends Notifier<RunState?> {
   void chooseTalisman(String id) =>
       _set(_engine.chooseTalisman(state!, id), what: 'elige talismán $id');
 
+  void chooseBlessing(String id) =>
+      _set(_engine.chooseBlessing(state!, id), what: 'elige bendición $id');
+
   void resolveEvent(String optionId) =>
       _set(_engine.resolveEvent(state!, optionId), what: 'evento: elige $optionId');
 

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'delivery/feel.dart';
 import 'delivery/providers.dart';
+import 'delivery/screens/blessing_screen.dart';
 import 'delivery/screens/meridian_screen.dart';
 import 'delivery/screens/monastery_screen.dart';
 import 'delivery/screens/climb_lesson_screen.dart';
@@ -112,6 +113,7 @@ final _router = GoRouter(
     _route('/master', const MasterScreen()),
     _route('/legacy', const LegacyScreen()),
     _route('/talisman', const TalismanScreen()),
+    _route('/blessing', const BlessingScreen()),
     _route('/stage', const StageClearScreen(), fx: scrollUnroll, fxMs: 1100),
     _route('/result', const ResultScreen()),
     _route('/registry', const RegistryScreen()),

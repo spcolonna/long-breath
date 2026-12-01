@@ -154,7 +154,7 @@ void main() {
         eng.available(r).any((id) => r.node(id).type == NodeType.shrine);
     while (!shrineAhead(walk)) {
       walk = eng
-          .enter(walk, eng.available(walk).first)
+          .enter(walk, eng.enterable(walk).first)
           .copyWith(phase: RunPhase.map);
     }
     runs.resume(

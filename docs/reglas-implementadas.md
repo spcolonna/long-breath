@@ -146,6 +146,15 @@ Si llega a 0, el próximo turno empieza con −2 de Aliento (mínimo 0) y la Est
 - Un solo intento por día; abandonarlo cuenta como jugado.
 - No deja aliento, loto, jade, maestría ni Picos. Guarda jugados, cumbres y piso más alto por camino, y la racha de días seguidos.
 
+## Dominio de la etapa (01/12)
+- Cada etapa tiene una barra de dominio: cada pelea ganada suma 1 y el élite, 2 (huir o el jefe, nada). Al llegar a 4 y a 8, después del botín, se elige 1 de 3 **bendiciones** del lugar.
+- Las bendiciones son talismanes de la etapa (`"rarity": "blessing"`, `"stage": N` en `talismans.json`): 5 por lugar, nunca salen como premio ni cuentan para los hitos de talismanes, y se pierden al subir a la etapa siguiente (el dominio vuelve a 0).
+  - **Bosque:** Brote de Bambú (curar 3 al ganar), Caña Flexible (desvío daña 5), Sombra del Bosque (conservás 25% de la Guardia), Viento entre las Cañas (+1 Aliento el primer turno), Rocío de la Mañana (+4 Estructura).
+  - **Monasterio:** Incienso (forma cura 6), Gong (rival −3 Estructura), Sutra Abierto (robar al quebrar), Quietud Zen (+1 Guardia al cambiar de postura), Cuenco de Limosna (+10 jade por pelea).
+  - **Cumbre:** Picada del Águila (+2 a golpes pesados), Nieve Eterna (+5 Estructura), Mar de Nubes (+1 Aliento al encadenar), Sol de la Cumbre (+6 daño con Vida baja), Pino del Risco (conservás 25% de la Guardia).
+- Se ve como un anillo rosa alrededor del sello de la regla en la barra del mapa; tocarlo muestra cuánto falta.
+- Datos: `run.dominion` en `game_balance.json` (`thresholds`, `win`, `elite`, `choices`).
+
 ## Regla propia de cada etapa (01/12)
 - Cada etapa trae una regla que vale en todas sus peleas de la subida (no en lecciones). Se ve como sello en la barra del mapa (tocarlo la explica), en la ficha del combate y, al superar una etapa, se anuncia la de la siguiente.
 - **Bosque · Bambú (竹):** arrancás cada pelea con 2 de Guardia y cada rival (también los de las oleadas) con 12. Solo cubre el primer golpe de cada lado.

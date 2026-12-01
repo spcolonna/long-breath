@@ -37,6 +37,21 @@
     { "id": "voto_firmeza",   "hanzi": "坚", "rarity": "vow", "effect": { "guardKeepPct": 40, "maxHp": -6 } },
     { "id": "voto_tigre",     "hanzi": "猛", "rarity": "vow", "effect": { "heavyDamage": 3, "structure": -4 } },
     { "id": "voto_loto",      "hanzi": "莲", "rarity": "vow", "effect": { "formHeal": 10, "shopDiscountPct": -20 } },
-    { "id": "voto_filo",      "hanzi": "险", "rarity": "vow", "effect": { "edgeDamage": 8, "edgeBreath": 1, "maxHp": -6 } }
+    { "id": "voto_filo",      "hanzi": "险", "rarity": "vow", "effect": { "edgeDamage": 8, "edgeBreath": 1, "maxHp": -6 } },
+    { "id": "bosque_brote",   "hanzi": "笋", "rarity": "blessing", "stage": 0, "effect": { "winHeal": 3 } },
+    { "id": "bosque_cana",    "hanzi": "竿", "rarity": "blessing", "stage": 0, "effect": { "deflectDamage": 5 } },
+    { "id": "bosque_sombra",  "hanzi": "荫", "rarity": "blessing", "stage": 0, "effect": { "guardKeepPct": 25 } },
+    { "id": "bosque_viento",  "hanzi": "风", "rarity": "blessing", "stage": 0, "effect": { "firstTurnBreath": 1 } },
+    { "id": "bosque_rocio",   "hanzi": "露", "rarity": "blessing", "stage": 0, "effect": { "structure": 4 } },
+    { "id": "templo_incienso","hanzi": "香", "rarity": "blessing", "stage": 1, "effect": { "formHeal": 6 } },
+    { "id": "templo_gong",    "hanzi": "锣", "rarity": "blessing", "stage": 1, "effect": { "enemyStructure": 3 } },
+    { "id": "templo_sutra",   "hanzi": "经", "rarity": "blessing", "stage": 1, "effect": { "breakDraw": 1 } },
+    { "id": "templo_zen",     "hanzi": "禅", "rarity": "blessing", "stage": 1, "effect": { "stanceGuard": 1 } },
+    { "id": "templo_cuenco",  "hanzi": "钵", "rarity": "blessing", "stage": 1, "effect": { "winJade": 10 } },
+    { "id": "cumbre_aguila",  "hanzi": "鹰", "rarity": "blessing", "stage": 2, "effect": { "heavyDamage": 2 } },
+    { "id": "cumbre_nieve",   "hanzi": "雪", "rarity": "blessing", "stage": 2, "effect": { "structure": 5 } },
+    { "id": "cumbre_nube",    "hanzi": "云", "rarity": "blessing", "stage": 2, "effect": { "chainBreath": 1 } },
+    { "id": "cumbre_sol",     "hanzi": "日", "rarity": "blessing", "stage": 2, "effect": { "edgeDamage": 6 } },
+    { "id": "cumbre_pino",    "hanzi": "松", "rarity": "blessing", "stage": 2, "effect": { "guardKeepPct": 25 } }
   ]
 }

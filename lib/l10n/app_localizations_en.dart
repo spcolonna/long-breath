@@ -4070,4 +4070,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String stageRuleThinAir(int n) {
     return 'Every fight starts with $n less Breath per turn until you Breathe. Breathing early pays off.';
   }
+
+  @override
+  String get blessingTitle => 'The place blesses you';
+
+  @override
+  String get blessingHint =>
+      'You have mastered this stretch of the mountain. Pick a blessing: it lasts until you leave the stage.';
+
+  @override
+  String get talismanBlessing => 'Blessing · this stage';
+
+  @override
+  String get dominionTitle => 'Mastery of the place';
+
+  @override
+  String dominionLine(int n, int next) {
+    return 'Mastery $n of $next.';
+  }
+
+  @override
+  String get dominionFull =>
+      'Mastery complete: you hold this stage’s blessings.';
+
+  @override
+  String get dominionHow =>
+      'Each fight you win adds 1, an elite adds 2. At each threshold you pick a blessing of the place, which lasts until you leave the stage.';
 }

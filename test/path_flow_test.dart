@@ -88,7 +88,7 @@ void main() {
         continue;
       }
       combat.debugReplace(
-        v.state.copyWith(enemy: v.state.enemy.copyWith(hp: 1)),
+        v.state.copyWith(enemy: v.state.enemy.copyWith(hp: 1, guard: 0)),
       );
       final s = container.read(combatControllerProvider)!.state;
       final uid = s.hand.firstWhere((c) {

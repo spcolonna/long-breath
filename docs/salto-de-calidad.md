@@ -146,6 +146,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 - **Cómo medir:** minutos por etapa (meta 20–25) y repetición de rivales por subida.
 
 ### 3.2 Dominio de la etapa
+> **Estado (01/12):** ✅ barra por etapa (pelea ganada +1, élite +2), umbrales 4 y 8, 3 bendiciones a elegir de 5 por lugar, duran la etapa. Falta: sumar por retos y exploración, y conservar una al cambiar de etapa. Ver `NOTAS.md`.
 - **Problema:** se crece entre subidas, pero poco dentro de una etapa.
 - **Propuesta:** una barra por etapa que se llena peleando, cumpliendo retos y explorando. En cada umbral se elige una **bendición del lugar** (del bosque, del monasterio, de la cumbre) que dura esa etapa. Al pasar de etapa se conserva una sola.
 - **Cómo:** estado en `run_engine.dart`; la barra vive junto a la de altitud en `map_screen.dart`.

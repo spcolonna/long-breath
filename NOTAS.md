@@ -414,3 +414,10 @@ macOS no tiene `timeout`.
 - Simulación Normal, sin árbol, 300 runs (base → con reglas): experto llega a la etapa 2 56% → 61%, a la 3 12% → 12%, gana 5% → 5%; promedio etapa 2 20% → 22%. Con 3 de Guardia para el jugador el bosque quedaba fácil (67%); la cobertura del rival casi no pesa (8 o 12 da igual), la palanca es la del jugador.
 - Test: `test/domain/stage_rule_test.dart`. Falta verlo en el teléfono (sello del mapa y ficha 竹).
 
+## Dominio de la etapa (01/12)
+- Barra por etapa (`RunState.dominion`): pelea ganada +1, élite +2, huir o jefe 0. Umbrales `[4, 8]` en `run.dominion`; en cada uno, al salir del botín, fase `RunPhase.blessing` (opciones en `talismanOptions`, generador propio) → `chooseBlessing`. Las bendiciones son talismanes `rarity: blessing` con `stage`; `TalismanDef.fleeting` (voto o bendición) las saca de premios e hitos; `advanceStage` las quita y pone el dominio en 0.
+- Vista: pantalla `/blessing` (`BlessingScreen`, reusa `TalismanChoice`), anillo rosa en el sello de la regla del mapa y `DominionNote` al tocarlo; chip «Bendición · esta etapa».
+- Simulación Normal, sin árbol, 300 runs (sin dominio → umbrales 4/8): experto etapa 2 61% → 68%, etapa 3 12% → 16%, gana 5% → 5%; promedio etapa 2 22% → 31%, etapa 3 3%, gana 1%. Con umbrales 3/6 subía más (experto 71/19/8, promedio 35/4/2). Si se quiere neutral: subir umbrales o vida de rivales de la etapa 1.
+- Arreglados de paso dos tests con semilla al azar que fallaban a veces: `path_flow_test` (rival en 1 de Vida con Guardia del bambú) y `app_smoke_test` (entraba a una puerta paga sin jade).
+- Test: `test/domain/dominion_test.dart`. Falta: verlo en el teléfono, sumar dominio por retos/exploración y conservar una bendición al cambiar de etapa (propuesta §3.2).
+

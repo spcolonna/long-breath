@@ -217,7 +217,11 @@ enum TalismanTier {
   boss,
 
   /// Voto del campamento: dura una etapa y no sale como premio.
-  vow;
+  vow,
+
+  /// Bendición del lugar: se gana con el dominio de su etapa y dura hasta
+  /// dejarla. No sale como premio.
+  blessing;
 
   static TalismanTier parse(String? s) =>
       values.firstWhere((t) => t.name == s, orElse: () => common);
@@ -232,6 +236,7 @@ class TalismanDef {
     required this.effect,
     this.pool,
     this.shop = false,
+    this.stage,
   });
 
   final String id;
@@ -248,9 +253,17 @@ class TalismanDef {
   /// Solo lo vende el mercader.
   final bool shop;
 
+  /// Etapa cuyo dominio lo ofrece (solo las bendiciones).
+  final int? stage;
+
   bool get rare => tier == TalismanTier.rare;
   bool get boss => tier == TalismanTier.boss;
   bool get vow => tier == TalismanTier.vow;
+  bool get blessing => tier == TalismanTier.blessing;
+
+  /// Dura una sola etapa (voto o bendición): no cuenta como talismán de la
+  /// subida ni sale como premio.
+  bool get fleeting => vow || blessing;
 
   factory TalismanDef.fromJson(Map<String, dynamic> j) => TalismanDef(
     id: j['id'] as String,
@@ -262,5 +275,6 @@ class TalismanDef {
       _ => null,
     },
     shop: j['shop'] as bool? ?? false,
+    stage: j['stage'] as int?,
   );
 }

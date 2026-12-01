@@ -16,6 +16,7 @@ Color talismanColor(TalismanDef def) => switch (def.tier) {
   TalismanTier.rare => Palette.gold,
   TalismanTier.common => Palette.jade,
   TalismanTier.vow => Palette.sky,
+  TalismanTier.blessing => Palette.blossom,
 };
 
 /// Talismán dibujado con su carácter: no hace falta arte.
@@ -224,6 +225,8 @@ class TalismanTile extends ConsumerWidget {
                       child: Text(
                         def.vow
                             ? t.talismanVow
+                            : def.blessing
+                            ? t.talismanBlessing
                             : def.boss
                             ? t.talismanBoss
                             : t.talismanRare,

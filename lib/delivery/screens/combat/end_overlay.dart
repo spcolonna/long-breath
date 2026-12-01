@@ -536,6 +536,7 @@ class _EndOverlayState extends ConsumerState<_EndOverlay>
       RunPhase.talisman => '/talisman',
       RunPhase.reward => '/reward',
       RunPhase.stageClear => '/stage',
+      RunPhase.blessing => '/blessing',
       RunPhase.victory || RunPhase.defeat => '/result',
       RunPhase.combat when run.dreamFight => '/dream',
       _ => '/map',

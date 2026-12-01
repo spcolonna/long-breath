@@ -117,6 +117,8 @@ void main() {
     r = run.enter(r, 'n3b');
     r = run.finishCombat(r, won: true, hp: 30);
     r = run.chooseReward(r, null);
+    // Tres peleas ganadas: el dominio suma, sin llegar al primer umbral.
+    expect(r.dominion, 3);
     // El mercader ya no aparece solo: es una puerta del sendero.
     expect(r.phase, RunPhase.map);
     expect(run.available(r), ['e2']);

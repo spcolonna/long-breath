@@ -190,12 +190,13 @@ void main() {
   });
 
   test('talismanes y eventos', () {
-    expect(data.talismans, hasLength(38));
+    expect(data.talismans, hasLength(53));
+    expect(data.talismans.values.where((t) => t.blessing), hasLength(15));
     expect(data.talismans.values.where((t) => t.rare), hasLength(14));
     expect(data.talismans.values.where((t) => t.pool != null), hasLength(3));
     expect(data.talismans.values.where((t) => t.shop), hasLength(2));
     expect(data.talismans.values.where((t) => t.boss), hasLength(7));
-    expect(data.talismans.values.map((t) => t.hanzi).toSet(), hasLength(38),
+    expect(data.talismans.values.map((t) => t.hanzi).toSet(), hasLength(53),
         reason: 'cada uno se reconoce por su carácter');
     expect(data.events, hasLength(44));
     for (final e in data.events) {
@@ -356,7 +357,7 @@ void main() {
     }
     // Los votos del campamento no cuentan para el hito de los talismanes.
     expect(
-      data.talismans.values.where((t) => !t.vow),
+      data.talismans.values.where((t) => !t.fleeting),
       hasLength(talismanCount),
     );
   });

@@ -570,7 +570,7 @@ class RunEngine {
   /// el camino ofrece sus despertares.
   RunState _leaveReward(RunState r) {
     final phase = _afterReward(r);
-    if (phase != RunPhase.stageClear) return r.copyWith(phase: phase);
+    if (phase != RunPhase.stageClear) return _toMap(r);
     final (options, rng) = _rollAwakenings(r);
     final (vows, rng2) = _rollVows(r, rng);
     return r.copyWith(
@@ -581,6 +581,47 @@ class RunEngine {
     );
   }
 
+
+  // -------------------------------------------------------------- dominio
+
+  /// Bendiciones que ya se eligieron en esta etapa.
+  int blessingsTaken(RunState r) =>
+      r.talismans.where((t) => data.talisman(t).blessing).length;
+
+  /// Bendiciones de la etapa actual que todavía no se tienen.
+  List<String> missingBlessings(RunState r) => [
+        for (final t in data.talismans.values)
+          if (t.blessing && t.stage == r.stage && !r.talismans.contains(t.id))
+            t.id,
+      ];
+
+  /// El dominio alcanzó un umbral cuya bendición todavía no se eligió.
+  bool blessingDue(RunState r) =>
+      data.balance.dominion.reached(r.dominion) > blessingsTaken(r) &&
+      missingBlessings(r).isNotEmpty;
+
+  /// Vuelve al mapa o, si el dominio llegó a un umbral, a elegir la
+  /// bendición del lugar. Las opciones salen de su propio generador para no
+  /// mover el resto de la subida.
+  RunState _toMap(RunState r) {
+    if (!blessingDue(r)) return r.copyWith(phase: RunPhase.map);
+    final rng = Rng.seeded(r.rng.state ^ 0xB1E55 + r.dominion * 131);
+    final (shuffled, _) = rng.shuffle(missingBlessings(r));
+    return r.copyWith(
+      phase: RunPhase.blessing,
+      talismanOptions:
+          shuffled.take(data.balance.dominion.choices).toList(),
+    );
+  }
+
+  /// Elegir la bendición del lugar: dura hasta dejar la etapa.
+  RunState chooseBlessing(RunState r, String id) {
+    if (r.phase != RunPhase.blessing) throw StateError('No hay bendición');
+    if (!r.talismanOptions.contains(id)) {
+      throw StateError('Bendición no ofrecida: $id');
+    }
+    return _toMap(addTalisman(r, id).copyWith(talismanOptions: const []));
+  }
 
   /// El mercader actual está en el camino (no es un nodo del mapa).
   bool isWanderingMerchant(RunState r) =>
@@ -643,6 +684,10 @@ class RunEngine {
       throw StateError('Voto no ofrecido: $vow');
     }
     if (r.vow != null) r = removeTalisman(r, r.vow!);
+    // Las bendiciones son del lugar: se quedan en la etapa vencida.
+    for (final t in [...r.talismans]) {
+      if (data.talisman(t).blessing) r = removeTalisman(r, t);
+    }
     if (vow != null) r = addTalisman(r, vow);
     final next = r.copyWith(
       vow: vow,
@@ -653,6 +698,7 @@ class RunEngine {
       stage: r.stage + 1,
       stageMerchants: 0,
       stageWins: 0,
+      dominion: 0,
       stageJade: 0,
       stageLotus: 0,
       hp: r.hp + stageHealOf(r),
@@ -938,6 +984,12 @@ class RunEngine {
       masteryXp: r.masteryXp +
           (fled ? 0 : mastery.xpFor(elite: elite, boss: boss)),
       stageWins: r.stageWins + 1,
+      dominion: r.dominion +
+          (fled || boss
+              ? 0
+              : elite
+              ? b.dominion.elite
+              : b.dominion.win),
       stageJade: r.stageJade + math.max(0, r.jadeGained),
       stageLotus: r.stageLotus + gained,
     );
@@ -1015,8 +1067,9 @@ class RunEngine {
     ...r.feats,
     for (final a in r.awakenings) Feat.awakening(a): 1,
     for (final t in r.talismans)
-      if (!data.talisman(t).vow) Feat.talisman(t): 1,
-    Feat.talismans: r.talismans.where((t) => !data.talisman(t).vow).length,
+      if (!data.talisman(t).fleeting) Feat.talisman(t): 1,
+    Feat.talismans:
+        r.talismans.where((t) => !data.talisman(t).fleeting).length,
     if (r.talismans.any((t) => data.talisman(t).tier == TalismanTier.boss))
       Feat.bossTalisman: 1,
   };
@@ -1328,7 +1381,7 @@ class RunEngine {
     bool shop = false,
   }) => [
     for (final t in data.talismans.values)
-      if (!t.vow &&
+      if (!t.fleeting &&
           !r.talismans.contains(t.id) &&
           !r.locked.contains(t.id) &&
           t.boss == boss &&
@@ -1386,11 +1439,12 @@ class RunEngine {
     // mapa: el talismán es todo el premio.
     final done = r.currentNode == null ||
         r.node(r.currentNode!).type == NodeType.event;
-    return addTalisman(r, id).copyWith(
+    final next = addTalisman(r, id).copyWith(
       talismanOptions: const [],
       rewardOptions: done ? const [] : null,
       phase: done ? RunPhase.map : RunPhase.reward,
     );
+    return done && r.currentNode != null ? _toMap(next) : next;
   }
 
   // --------------------------------------------------------------- eventos

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/model/game_balance.dart';
 import '../../domain/model/room.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers.dart';
@@ -95,9 +96,13 @@ class StageRuleNote extends ConsumerWidget {
 /// Sello chico de la regla de la etapa (barra del mapa); tocarlo la
 /// explica.
 class StageRuleSeal extends ConsumerWidget {
-  const StageRuleSeal({super.key, required this.rule});
+  const StageRuleSeal({super.key, required this.rule, this.dominion});
 
   final StageRuleDef rule;
+
+  /// Puntos de dominio de la etapa: se dibujan como un anillo alrededor
+  /// del sello que se llena hacia el umbral siguiente.
+  final int? dominion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,9 +113,14 @@ class StageRuleSeal extends ConsumerWidget {
       ref.watch(textProvider).room(RoomRule.bell, 'name'),
       0,
     );
+    final dom = ref.watch(dataProvider).balance.dominion;
+    final points = dominion;
+    final seal = _RuleSeal(rule: rule.kind, size: 22);
     return Semantics(
       button: true,
-      label: t.stageRuleTitle(name),
+      label: points == null
+          ? t.stageRuleTitle(name)
+          : '${t.stageRuleTitle(name)}. ${dominionText(t, dom, points)}',
       child: ExcludeSemantics(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -120,14 +130,26 @@ class StageRuleSeal extends ConsumerWidget {
             builder: (_) => SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-                child: StageRuleNote(rule: rule),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    StageRuleNote(rule: rule),
+                    if (points != null && dom.thresholds.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      DominionNote(points: points),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            child: _RuleSeal(rule: rule.kind, size: 22),
-          ),
+          child: points == null || dom.thresholds.isEmpty
+              ? Padding(padding: const EdgeInsets.all(4), child: seal)
+              : _DominionRing(
+                  progress: dominionProgress(dom, points),
+                  child: seal,
+                ),
         ),
       ),
     );
@@ -494,6 +516,111 @@ class TrialChip extends ConsumerWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Color del dominio de la etapa y de sus bendiciones.
+const dominionColor = Palette.blossom;
+
+/// Avance hacia el umbral siguiente del dominio (1 = todos alcanzados).
+double dominionProgress(DominionDef d, int points) {
+  final next = d.next(points);
+  if (next == null) return 1;
+  final reached = d.reached(points);
+  final from = reached == 0 ? 0 : d.thresholds[reached - 1];
+  return ((points - from) / (next - from)).clamp(0.0, 1.0);
+}
+
+/// Una línea con el estado del dominio.
+String dominionText(AppLocalizations t, DominionDef d, int points) {
+  final next = d.next(points);
+  return next == null ? t.dominionFull : t.dominionLine(points, next);
+}
+
+/// Anillo que se llena alrededor del sello de la etapa.
+class _DominionRing extends StatelessWidget {
+  const _DominionRing({required this.progress, required this.child});
+
+  final double progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 30,
+    height: 30,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Positioned.fill(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: progress),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, _) => CircularProgressIndicator(
+              value: v,
+              strokeWidth: 2.5,
+              color: dominionColor,
+              backgroundColor: dominionColor.withValues(alpha: 0.15),
+            ),
+          ),
+        ),
+        child,
+      ],
+    ),
+  );
+}
+
+/// Ficha del dominio de la etapa: cuánto falta para la próxima bendición.
+class DominionNote extends ConsumerWidget {
+  const DominionNote({super.key, required this.points});
+
+  final int points;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final dom = ref.watch(dataProvider).balance.dominion;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: dominionColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: dominionColor.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            t.dominionTitle,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: dominionColor,
+            ),
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: dominionProgress(dom, points),
+              minHeight: 6,
+              color: dominionColor,
+              backgroundColor: dominionColor.withValues(alpha: 0.15),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${dominionText(t, dom, points)} ${t.dominionHow}',
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.35,
+              color: Palette.text,
+            ),
+          ),
+        ],
       ),
     );
   }

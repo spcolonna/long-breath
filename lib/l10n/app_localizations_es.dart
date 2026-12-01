@@ -4080,4 +4080,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String stageRuleThinAir(int n) {
     return 'Cada pelea arranca con $n de Aliento menos por turno, hasta que respirás. Respirar temprano rinde.';
   }
+
+  @override
+  String get blessingTitle => 'El lugar te bendice';
+
+  @override
+  String get blessingHint =>
+      'Dominaste este tramo de la montaña. Elegí una bendición: dura hasta que dejes la etapa.';
+
+  @override
+  String get talismanBlessing => 'Bendición · esta etapa';
+
+  @override
+  String get dominionTitle => 'Dominio del lugar';
+
+  @override
+  String dominionLine(int n, int next) {
+    return 'Dominio $n de $next.';
+  }
+
+  @override
+  String get dominionFull =>
+      'Dominio completo: ya tenés las bendiciones de esta etapa.';
+
+  @override
+  String get dominionHow =>
+      'Cada pelea ganada suma 1 y el élite, 2. En cada umbral elegís una bendición del lugar, que dura hasta dejar la etapa.';
 }

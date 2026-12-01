@@ -3603,5 +3603,22 @@
         "type": "int"
       }
     }
+  },
+  "blessingTitle": "El lugar te bendice",
+  "blessingHint": "Dominaste este tramo de la montaña. Elegí una bendición: dura hasta que dejes la etapa.",
+  "talismanBlessing": "Bendición · esta etapa",
+  "dominionTitle": "Dominio del lugar",
+  "dominionLine": "Dominio {n} de {next}.",
+  "dominionFull": "Dominio completo: ya tenés las bendiciones de esta etapa.",
+  "dominionHow": "Cada pelea ganada suma 1 y el élite, 2. En cada umbral elegís una bendición del lugar, que dura hasta dejar la etapa.",
+  "@dominionLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
   }
 }

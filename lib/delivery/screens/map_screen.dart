@@ -772,7 +772,7 @@ class _RunHeader extends StatelessWidget {
           // El arma y los talismanes de la subida; tocarlos explica qué hacen.
           WeaponChip(id: run.weapon, level: run.weaponLevel, style: run.style),
           Expanded(child: TalismanRow(ids: run.talismans, wrap: false)),
-          if (rule case final r?) StageRuleSeal(rule: r),
+          if (rule case final r?) StageRuleSeal(rule: r, dominion: run.dominion),
           Text(
             meters(altitude),
             style: const TextStyle(

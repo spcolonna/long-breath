@@ -21,6 +21,8 @@ void main() {
           r = run.finishCombat(r, won: true, hp: r.hp);
         case RunPhase.talisman:
           r = run.chooseTalisman(r, r.talismanOptions.first);
+        case RunPhase.blessing:
+          r = run.chooseBlessing(r, r.talismanOptions.first);
         case RunPhase.reward when r.rewardKind == RewardKind.upgrade:
           r = run.chooseRewardUpgrade(r, r.deck.firstWhere(run.canUpgrade).uid);
         case RunPhase.reward when r.rewardKind == RewardKind.talisman:

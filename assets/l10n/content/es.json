@@ -637,7 +637,22 @@
     "voto_firmeza": "Voto de firmeza",
     "voto_tigre": "Voto de fiereza",
     "voto_loto": "Voto del loto",
-    "voto_filo": "Voto del filo"
+    "voto_filo": "Voto del filo",
+    "bosque_brote": "Brote de Bambú",
+    "bosque_cana": "Caña Flexible",
+    "bosque_sombra": "Sombra del Bosque",
+    "bosque_viento": "Viento entre las Cañas",
+    "bosque_rocio": "Rocío de la Mañana",
+    "templo_incienso": "Incienso del Templo",
+    "templo_gong": "Gong del Monasterio",
+    "templo_sutra": "Sutra Abierto",
+    "templo_zen": "Quietud Zen",
+    "templo_cuenco": "Cuenco de Limosna",
+    "cumbre_aguila": "Picada del Águila",
+    "cumbre_nieve": "Nieve Eterna",
+    "cumbre_nube": "Mar de Nubes",
+    "cumbre_sol": "Sol de la Cumbre",
+    "cumbre_pino": "Pino del Risco"
   },
   "weapons": {
     "gun": {

@@ -825,6 +825,7 @@ class GameBalance {
     this.picos = const [],
     this.awakeningChoices = 3,
     this.vowChoices = 3,
+    this.dominion = DominionDef.none,
     this.cultivation = CultivationDef.none,
     this.meridians = MeridianDef.none,
     this.school = SchoolDef.none,
@@ -1025,6 +1026,10 @@ class GameBalance {
   /// Votos que ofrece el campamento entre etapas.
   final int vowChoices;
 
+  /// Dominio de la etapa: la barra que se llena ganando peleas y, en cada
+  /// umbral, deja elegir una bendición del lugar.
+  final DominionDef dominion;
+
   /// Reinos del cultivo y cuánto aliento deja cada subida.
   final CultivationDef cultivation;
 
@@ -1142,6 +1147,7 @@ class GameBalance {
       ],
       awakeningChoices: run['awakeningChoices'] as int? ?? 3,
       vowChoices: run['vowChoices'] as int? ?? 3,
+      dominion: DominionDef.fromJson(run['dominion'] as Map<String, dynamic>?),
       packHp: ((run['packs'] as Map<String, dynamic>?)?['hpPct'] as List?)
               ?.cast<int>() ??
           const [100],
@@ -1212,4 +1218,42 @@ class GameBalance {
       },
     );
   }
+}
+
+/// Dominio de la etapa: cada pelea ganada suma [win] (el élite, [elite]) y
+/// al llegar a cada umbral se elige una de [choices] bendiciones del lugar.
+class DominionDef {
+  const DominionDef({
+    this.thresholds = const [],
+    this.win = 1,
+    this.elite = 2,
+    this.choices = 3,
+  });
+
+  static const none = DominionDef();
+
+  final List<int> thresholds;
+  final int win;
+  final int elite;
+  final int choices;
+
+  /// El umbral siguiente a [points] (null = ya se alcanzaron todos).
+  int? next(int points) {
+    for (final t in thresholds) {
+      if (t > points) return t;
+    }
+    return null;
+  }
+
+  /// Cuántos umbrales alcanza [points].
+  int reached(int points) => thresholds.where((t) => t <= points).length;
+
+  factory DominionDef.fromJson(Map<String, dynamic>? j) => j == null
+      ? none
+      : DominionDef(
+          thresholds: ((j['thresholds'] as List?) ?? const []).cast<int>(),
+          win: j['win'] as int? ?? 1,
+          elite: j['elite'] as int? ?? 2,
+          choices: j['choices'] as int? ?? 3,
+        );
 }
