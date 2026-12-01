@@ -1364,6 +1364,8 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           Haptics.heavyImpact();
           _audio.play(Sfx.phaseTwo);
           _shake(phase >= 2 ? 18 : 14);
+          // El momento firma del jefe trae su propio cartel.
+          if (events.any((x) => x is BossMoment)) break;
           _queue.add(
             _Fx(
               phase >= 2 ? t.enemyPhase3 : t.enemyPhase2,
@@ -1371,6 +1373,49 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
               phase >= 2 ? Palette.lacquer : Palette.gold,
               big: true,
             ),
+          );
+        case BossMoment(:final index, :final phase, :final kind, :final value):
+          final id = (_shown ?? ref.read(combatControllerProvider))
+              ?.state
+              .enemies[index]
+              .id;
+          final text = ref.read(textProvider);
+          final name = id == null ? null : text.enemyMoment(id, phase, 'name');
+          _dilate([(9, 140), (3, 380)]);
+          _queue.add(
+            _Fx(
+              name ?? (phase >= 2 ? t.enemyPhase3 : t.enemyPhase2),
+              id == null ? null : text.enemyMoment(id, phase, 'line'),
+              phase >= 2 ? Palette.lacquer : Palette.gold,
+              big: true,
+              header: phase >= 2 ? t.enemyPhase3 : t.enemyPhase2,
+              detail: switch (kind) {
+                MomentKind.roar => t.momentRoar(value),
+                MomentKind.shatter => t.momentShatter,
+                MomentKind.frost => t.momentFrost(value),
+                MomentKind.strike => t.momentStrike(value),
+              },
+            ),
+          );
+        case QuestionAnswered(:final index):
+          Haptics.mediumImpact();
+          _audio.play(Sfx.challengeMet);
+          _pop(
+            _foe(index).pops,
+            t.askAnsweredPop,
+            Palette.jade,
+            size: 20,
+            icon: Icons.check_circle_rounded,
+            dy: -40,
+          );
+        case QuestionFailed(:final index, :final punish):
+          _pop(
+            _foe(index).pops,
+            '${t.askFailedPop} +$punish',
+            Palette.lacquer,
+            size: 16,
+            icon: Icons.help_rounded,
+            dy: -40,
           );
         case ScalesRegrown(:final scales):
           Haptics.mediumImpact();

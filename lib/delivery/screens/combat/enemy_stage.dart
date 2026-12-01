@@ -808,7 +808,93 @@ List<(String, String)> _intentExtras(AppLocalizations t, IntentView iv) {
       (t.intentTagFreeze(i.freeze), t.intentFreeze(i.freeze)),
     if (i.wear && i.hits > 1 && attack) (t.intentTagWear, t.intentWear),
     if (iv.punishIfSameStance) (t.intentTagSameStance, t.intentSameStance),
+    if (iv.ask case final a?)
+      ('${t.askTag}: ${askText(t, a)}', t.askHint(iv.askPunish)),
   ];
+}
+
+/// Lo que pide la pregunta [a] de un élite.
+String askText(AppLocalizations t, AskDef a) => switch (a.kind) {
+  AskKind.variety => t.askVariety(a.value),
+  AskKind.damage => t.askDamage(a.value),
+  AskKind.still => t.askStill,
+  AskKind.flurry => t.askFlurry(a.value),
+  AskKind.guard => t.askGuard(a.value),
+  AskKind.breathe => t.askBreathe,
+  AskKind.shift => t.askShift,
+  AskKind.form => t.askForm,
+};
+
+/// Píldora sobre el globo: la pregunta y cuánto llevás, o que ya la
+/// respondiste (entonces el golpe no sale).
+class _AskPill extends StatelessWidget {
+  const _AskPill({required this.iv, required this.compact});
+
+  final IntentView iv;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final a = iv.ask!;
+    final counted = switch (a.kind) {
+      AskKind.variety ||
+      AskKind.damage ||
+      AskKind.flurry ||
+      AskKind.guard => true,
+      _ => false,
+    };
+    final ok = iv.askAnswered;
+    final label = ok
+        ? t.askAnswered
+        : counted
+        ? '${askText(t, a)} · ${math.min(iv.askProgress, a.value)}/${a.value}'
+        : askText(t, a);
+    final bg = ok ? Palette.jade : Palette.gold;
+    return Semantics(
+      label: '${t.askTag}: $label',
+      child: AnimatedContainer(
+        duration: calm(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 260),
+        curve: Curves.easeOut,
+        margin: const EdgeInsets.only(bottom: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        constraints: BoxConstraints(maxWidth: compact ? 150 : 230),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(9),
+          boxShadow: [
+            BoxShadow(color: bg.withValues(alpha: 0.45), blurRadius: ok ? 8 : 4),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              ok ? Icons.check_circle_rounded : Icons.help_rounded,
+              size: 12,
+              color: Palette.onColor,
+            ),
+            const SizedBox(width: 3),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: compact ? 2 : 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                  color: Palette.onColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Abre el pergamino con todo lo del rival.
@@ -899,6 +985,8 @@ class _IntentBubble extends ConsumerWidget {
               ],
             ),
           ),
+        // Pregunta del élite: qué hacer este turno para que no pegue.
+        if (iv.ask != null && !iv.hidden) _AskPill(iv: iv, compact: compact),
         Container(
           padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
           decoration: BoxDecoration(

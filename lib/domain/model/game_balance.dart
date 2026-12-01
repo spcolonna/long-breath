@@ -785,6 +785,7 @@ class GameBalance {
     required this.playerBreakBreathPenalty,
     required this.enemyBreakDamagePct,
     this.phaseGuard = 0,
+    this.askPunish = 0,
     required this.rewardChoices,
     required this.rewardPools,
     this.rarityWeights = const {},
@@ -886,6 +887,9 @@ class GameBalance {
 
   /// Guardia que gana un enemigo al cambiar de fase.
   final int phaseGuard;
+
+  /// Daño de más del golpe de un élite si no respondiste su pregunta.
+  final int askPunish;
   final int rewardChoices;
   final List<String> rewardPools;
 
@@ -1096,6 +1100,7 @@ class GameBalance {
         final m => (m['damageMultiplier'] as int) * 100,
       },
       phaseGuard: (j['enemyBreak'] as Map<String, dynamic>)['phaseGuard'] as int? ?? 0,
+      askPunish: (j['enemyBreak'] as Map<String, dynamic>)['askPunish'] as int? ?? 0,
       rewardChoices: rewards['choices'] as int,
       rewardPools: (rewards['pools'] as List).cast<String>(),
       rarityWeights: {

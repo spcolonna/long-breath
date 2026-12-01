@@ -1090,5 +1090,22 @@
   "dominionTitle": "Mastery of the place",
   "dominionLine": "Mastery {n} of {next}.",
   "dominionFull": "Mastery complete: you hold this stage’s blessings.",
-  "dominionHow": "Each fight you win adds 1, an elite adds 2. At each threshold you pick a blessing of the place, which lasts until you leave the stage."
+  "dominionHow": "Each fight you win adds 1, an elite adds 2. At each threshold you pick a blessing of the place, which lasts until you leave the stage.",
+  "askTag": "Question",
+  "askVariety": "Hit with {n} different types",
+  "askDamage": "Deal {n} damage",
+  "askStill": "Don't hit it",
+  "askFlurry": "Hit it {n} times",
+  "askGuard": "End with {n} Guard",
+  "askBreathe": "Breathe",
+  "askShift": "Change stance",
+  "askForm": "Complete a form",
+  "askAnswered": "Answered: it won't strike",
+  "askAnsweredPop": "Answered!",
+  "askFailedPop": "Unanswered",
+  "askHint": "The elite's question: answer it this turn and its strike won't land, and you gain Flow. If not, it hits {n} harder.",
+  "momentRoar": "You lose your Guard and {n} Breath next turn",
+  "momentShatter": "Your forms in progress reset to 0",
+  "momentFrost": "You draw {n} fewer cards next turn",
+  "momentStrike": "It strikes you for {n}"
 }

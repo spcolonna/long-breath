@@ -4106,4 +4106,71 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dominionHow =>
       'Cada pelea ganada suma 1 y el élite, 2. En cada umbral elegís una bendición del lugar, que dura hasta dejar la etapa.';
+
+  @override
+  String get askTag => 'Pregunta';
+
+  @override
+  String askVariety(int n) {
+    return 'Golpeá con $n tipos distintos';
+  }
+
+  @override
+  String askDamage(int n) {
+    return 'Hacele $n de daño';
+  }
+
+  @override
+  String get askStill => 'No lo golpees';
+
+  @override
+  String askFlurry(int n) {
+    return 'Golpealo $n veces';
+  }
+
+  @override
+  String askGuard(int n) {
+    return 'Terminá con $n de Guardia';
+  }
+
+  @override
+  String get askBreathe => 'Respirá';
+
+  @override
+  String get askShift => 'Cambiá de postura';
+
+  @override
+  String get askForm => 'Completá una forma';
+
+  @override
+  String get askAnswered => 'Respondida: no pega';
+
+  @override
+  String get askAnsweredPop => '¡Respondida!';
+
+  @override
+  String get askFailedPop => 'Sin responder';
+
+  @override
+  String askHint(int n) {
+    return 'Pregunta del élite: si la respondés en este turno, su golpe no sale y ganás Flujo. Si no, pega $n más.';
+  }
+
+  @override
+  String momentRoar(int n) {
+    return 'Perdés la Guardia y $n de Aliento el próximo turno';
+  }
+
+  @override
+  String get momentShatter => 'Tus formas en curso vuelven a 0';
+
+  @override
+  String momentFrost(int n) {
+    return 'Robás $n cartas menos el próximo turno';
+  }
+
+  @override
+  String momentStrike(int n) {
+    return 'Te golpea por $n';
+  }
 }

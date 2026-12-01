@@ -114,9 +114,20 @@ class IntentView {
     this.guardBlocks,
     this.hidden = false,
     this.reaction,
+    this.ask,
+    this.askProgress = 0,
+    this.askAnswered = false,
+    this.askPunish = 0,
   });
 
   final IntentDef intent;
+
+  /// Pregunta del élite para este golpe (null: no pregunta), cuánto llevás,
+  /// si ya está respondida y cuánto más pega si no.
+  final AskDef? ask;
+  final int askProgress;
+  final bool askAnswered;
+  final int askPunish;
 
   /// Niebla: no se sabe qué va a hacer.
   final bool hidden;
@@ -381,6 +392,7 @@ class CombatEngine {
       case Breathe(:final mode):
         final b = data.balance;
         d.breathesLeft--;
+        d.tally = d.tally.copyWith(breathed: true);
         events.add(Breathed(mode));
         // Aire fino: respirar lo despeja por el resto de la pelea.
         if (d.trial.thinAir > 0) d.trial = d.trial.copyWith(thinAir: 0);
@@ -505,6 +517,7 @@ class CombatEngine {
     d.punishPending = false;
     d.lastTurnEndStance = null;
     d.lastAttackType = null;
+    d.tally = d.tally.copyWith(hurt: const [], hits: const []);
     events.add(WaveStarted(next.id, d.wave + 1, d.wave + 1 + d.reserve.length));
   }
 
@@ -914,7 +927,8 @@ class CombatEngine {
 
   /// Lo que va a hacer el enemigo apuntado (o el de la posición [index]).
   IntentView intentView(CombatState s, [int? index]) {
-    final e = index == null ? s.enemy : s.enemies[index];
+    final i = index ?? s.target;
+    final e = s.enemies[i];
     final def = data.enemy(e.id);
     final intent = currentIntent(e);
     final punish = s.punishPending && def.sameStancePunishDamage > 0 ? 1 : 0;
@@ -925,7 +939,16 @@ class CombatEngine {
       countdown = (cdIndex - e.patternIndex) % pattern.length;
     }
     final isAttack = intent.kind == IntentKind.attack;
+    final ask = e.reaction != null || e.skipNextAction ? null : intent.ask;
+    final g = s.player.guard;
+    final st = s.player.stance;
     return IntentView(
+      ask: ask,
+      askProgress:
+          ask == null ? 0 : s.tally.progress(ask, i, guard: g, stance: st),
+      askAnswered:
+          ask != null && s.tally.answers(ask, i, guard: g, stance: st),
+      askPunish: ask == null ? 0 : data.balance.askPunish,
       intent: intent,
       damage: isAttack
           ? _enemyDamage(
@@ -1075,6 +1098,7 @@ class CombatEngine {
       }
       d.attacksThisTurn++;
       d.lastAttackType = def.type;
+      d.tally = d.tally.copyWith(types: d.tally.types | 1 << def.type.index);
       // Despertar de la Serpiente: el tercer ataque del turno roba.
       if (d.attacksThisTurn == 3 && d.awakened.thirdAttackDraw > 0) {
         _draw(d, d.awakened.thirdAttackDraw, events);
@@ -1091,6 +1115,9 @@ class CombatEngine {
     }
     final target = d.enemy;
     final wasStaggered = target.staggered;
+    if (dmg > 0 || str > 0) {
+      d.tally = d.tally.copyWith(hits: TurnTally.bump(d.tally.hits, d.cur, 1));
+    }
     if (dmg > 0 && d.enemy.parryReady && !d.enemy.staggered) {
       _parry(d, str, events);
     } else if (dmg > 0 || str > 0) {
@@ -1169,6 +1196,7 @@ class CombatEngine {
           d.formProgress[f.id] = 0;
           d.formsCompleted[f.id] = (d.formsCompleted[f.id] ?? 0) + 1;
           events.add(FormCompleted(f.id));
+          d.tally = d.tally.copyWith(forms: d.tally.forms + 1);
           _flow(d, 1, FlowCause.form, events);
           _charge(d, ChargeCause.form, events);
           _applyForm(d, f.effect, events);
@@ -1283,6 +1311,9 @@ class CombatEngine {
     final floor = _phaseFloor(d, e, def);
     if (e.hp - taken < floor) taken = math.max(0, e.hp - floor);
     e.hp = math.max(0, e.hp - taken);
+    if (taken > 0) {
+      d.tally = d.tally.copyWith(hurt: TurnTally.bump(d.tally.hurt, d.cur, taken));
+    }
     final strTaken = e.staggered ? 0 : math.min(str, e.structure);
     e.structure -= strTaken;
     events.add(EnemyDamaged(taken, strTaken, absorbed: absorbed));
@@ -1404,14 +1435,48 @@ class CombatEngine {
           events.add(const EnemyRecovered());
         }
         e.structure = e.maxStructure;
+        // Si trae momento firma, el momento reemplaza la Guardia de fase.
         final g = data.balance.phaseGuard;
-        if (g > 0) e.guard += g;
+        if (g > 0 && phases[i].moment == null) e.guard += g;
         final regrow = phases[i].scales;
         if (regrow != null && e.scales < regrow) {
           e.scales = regrow;
           events.add(ScalesRegrown(regrow));
         }
+        final m = phases[i].moment;
+        if (m != null) _moment(d, i, m, events);
+        if (d.isOver) return;
       }
+    }
+  }
+
+  /// Momento firma de un jefe al entrar en la fase [phase].
+  void _moment(_Draft d, int phase, MomentDef m, List<CombatEvent> events) {
+    events.add(BossMoment(d.cur, phase, m.kind, m.value));
+    switch (m.kind) {
+      case MomentKind.roar:
+        d.guard = 0;
+        d.guardHeight = null;
+        d.nextTurnBreathMod -= m.value;
+      case MomentKind.shatter:
+        if (d.formProgress.values.any((p) => p > 0)) {
+          d.formProgress.updateAll((_, _) => 0);
+          events.add(const FormsResetByEnemy());
+        }
+      case MomentKind.frost:
+        d.drawPenalty += m.value;
+        events.add(HandFrozen(m.value));
+      case MomentKind.strike:
+        final hit = math.max(0, _enemyDamage(m.value, d.enemyDamagePct) - d.guard);
+        d.guard = math.max(0, d.guard - m.value);
+        if (hit > 0) {
+          d.hp = math.max(0, d.hp - hit);
+          events.add(PlayerHit(hit, 0, blocked: false));
+          if (d.hp == 0) {
+            d.phase = CombatPhase.lost;
+            events.add(const Defeat());
+          }
+        }
     }
   }
 
@@ -1602,6 +1667,20 @@ class CombatEngine {
         events.add(EnemyRegenerated(healed));
       }
       final intent = currentIntent(e.freeze());
+      final ask = reacting ? null : intent.ask;
+      if (ask != null &&
+          d.tally.answers(ask, d.cur, guard: d.guard, stance: d.stance)) {
+        // Pregunta respondida: el golpe no sale.
+        events.add(QuestionAnswered(d.cur, ask.kind));
+        _flow(d, 1, FlowCause.question, events);
+        _advancePattern(e, phaseBefore);
+        return;
+      }
+      if (ask != null) {
+        final punish = data.balance.askPunish;
+        e.chargeBonus += punish;
+        events.add(QuestionFailed(d.cur, ask.kind, punish));
+      }
       switch (intent.kind) {
         case IntentKind.attack:
           _enemyAttack(d, def, intent, events);
@@ -1635,6 +1714,10 @@ class CombatEngine {
       e.reaction = null;
       return;
     }
+    _advancePattern(e, phaseBefore);
+  }
+
+  void _advancePattern(_EnemyDraft e, int phaseBefore) {
     // Si cambió de fase durante su acción, la nueva fase arranca en el paso 0.
     if (e.phaseIndex != phaseBefore) return;
     final pattern = phasesOf(e.id, e.extraPhase)[e.phaseIndex].pattern;
@@ -1836,6 +1919,7 @@ class CombatEngine {
     d.deflectBonusStructure = 0;
     d.dingbuUsed = false;
     d.attacksThisTurn = 0;
+    d.tally = TurnTally(startStance: d.stance);
     for (final e in d.enemies) {
       e.parryReady = e.hp > 0 && data.enemy(e.id).parry > 0;
     }
@@ -2064,6 +2148,7 @@ class _Draft {
     this.awakened = AwakeningEffect.none,
     List<int>? retained,
     this.trial = Trial.none,
+    this.tally = TurnTally.empty,
   }) : formsCompleted = formsCompleted ?? {},
        retained = retained ?? [],
        reserve = reserve ?? [];
@@ -2125,9 +2210,11 @@ class _Draft {
     awakened: s.awakened,
     retained: [...s.retained],
     trial: s.trial,
+    tally: s.tally,
   );
 
   Trial trial;
+  TurnTally tally;
   int turn;
   CombatPhase phase;
   final int handSize;
@@ -2257,5 +2344,6 @@ class _Draft {
     counterFree: counterFree,
     style: style,
     trial: trial,
+    tally: tally,
   );
 }

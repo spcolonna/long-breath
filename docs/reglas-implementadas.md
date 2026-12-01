@@ -162,3 +162,8 @@ Si llega a 0, el próximo turno empieza con −2 de Aliento (mínimo 0) y la Est
 - **Cumbre · Aire fino (薄):** 1 de Aliento menos por turno hasta que respirás en esa pelea. Se suma al del Pico 8.
 - Datos: `rule` de cada etapa en `run.stages` (`{"id": "bamboo", "value": 2, "enemy": 12}`).
 
+
+## Preguntas de los élites y momentos de los jefes (01/12)
+- El golpe fuerte de cada élite trae una **pregunta** para ese turno (se ve sobre su globo, con el progreso). Tipos: completar una forma, hacerle N de daño, no golpearlo, golpearlo N veces, usar N tipos de ataque, terminar con N de Guardia, respirar, cambiar de postura.
+- Respondida al terminar el turno: el golpe no sale, el ciclo sigue y ganás 1 de Flujo. Sin responder: el golpe suma `enemyBreak.askPunish` (4) de daño. Desequilibrado o reaccionando, no pregunta.
+- Al entrar en cada fase, el jefe tiene un **momento firma** con nombre y frase: golpe inmediato (la Guardia lo frena), corte de formas, escarcha (robás menos el próximo turno) o rugido (perdés la Guardia y Aliento el próximo turno). Si tiene momento, no gana la Guardia de fase.

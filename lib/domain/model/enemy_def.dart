@@ -30,9 +30,14 @@ class IntentDef {
     this.wear = false,
     this.blocks,
     this.mirror = false,
+    this.ask,
   });
 
   final IntentKind kind;
+
+  /// Pregunta del élite: si la respondés en tu turno, esta acción no sale;
+  /// si no, pega más fuerte.
+  final AskDef? ask;
 
   /// Clave del texto de la intención (content/{idioma}.json → intents).
   final String? labelKey;
@@ -88,13 +93,102 @@ class IntentDef {
       _ => null,
     },
     mirror: j['blocks'] == 'mirror',
+    ask: AskDef.fromJson(j['ask']),
   );
 }
 
+/// Lo que pregunta un élite antes de su golpe fuerte.
+enum AskKind {
+  /// Golpeá con [AskDef.value] tipos de ataque distintos en el turno.
+  variety,
+
+  /// Hacele [AskDef.value] de daño en el turno.
+  damage,
+
+  /// No lo golpees en el turno.
+  still,
+
+  /// Golpealo [AskDef.value] veces en el turno.
+  flurry,
+
+  /// Terminá el turno con [AskDef.value] de Guardia o más.
+  guard,
+
+  /// Respirá en el turno.
+  breathe,
+
+  /// Terminá el turno en otra postura que la del principio.
+  shift,
+
+  /// Completá una forma en el turno.
+  form;
+
+  static AskKind? parse(String? s) =>
+      values.where((v) => v.name == s).firstOrNull;
+}
+
+class AskDef {
+  const AskDef(this.kind, [this.value = 0]);
+
+  final AskKind kind;
+  final int value;
+
+  static AskDef? fromJson(Object? j) => switch (j) {
+    final Map<String, dynamic> m => switch (AskKind.parse(m['kind'] as String?)) {
+      final k? => AskDef(k, m['value'] as int? ?? 0),
+      null => null,
+    },
+    _ => null,
+  };
+}
+
+/// Momento firma de un jefe al entrar en una fase.
+enum MomentKind {
+  /// Rugido: perdés la Guardia y el próximo turno tenés [MomentDef.value]
+  /// de Aliento menos.
+  roar,
+
+  /// Las formas en progreso vuelven a 0.
+  shatter,
+
+  /// El próximo turno robás [MomentDef.value] cartas menos.
+  frost,
+
+  /// Te golpea ya mismo por [MomentDef.value] (la Guardia lo frena).
+  strike;
+
+  static MomentKind? parse(String? s) =>
+      values.where((v) => v.name == s).firstOrNull;
+}
+
+class MomentDef {
+  const MomentDef(this.kind, [this.value = 0]);
+
+  final MomentKind kind;
+  final int value;
+
+  static MomentDef? fromJson(Object? j) => switch (j) {
+    final Map<String, dynamic> m =>
+      switch (MomentKind.parse(m['kind'] as String?)) {
+        final k? => MomentDef(k, m['value'] as int? ?? 0),
+        null => null,
+      },
+    _ => null,
+  };
+}
+
 class EnemyPhase {
-  const EnemyPhase({required this.pattern, this.hpThreshold, this.scales});
+  const EnemyPhase({
+    required this.pattern,
+    this.hpThreshold,
+    this.scales,
+    this.moment,
+  });
 
   final List<IntentDef> pattern;
+
+  /// Momento firma al entrar en la fase (jefes).
+  final MomentDef? moment;
 
   /// Al entrar en la fase, las escamas vuelven a este valor si tiene menos.
   final int? scales;
@@ -109,6 +203,7 @@ class EnemyPhase {
     ],
     hpThreshold: (j['hpThreshold'] as num?)?.toDouble(),
     scales: j['scales'] as int?,
+    moment: MomentDef.fromJson(j['moment']),
   );
 }
 

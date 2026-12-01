@@ -241,6 +241,16 @@
         "reply": "Sé que fuiste nieve. Vengo a respirar con vos, no contra vos.",
         "defeat": "Subí. Y decile al que duerme que su escama más chica todavía cuida el bosque.",
         "triumph": "Volvé cuando el valle te deba algo. A mí me lo debe todo."
+      },
+      "moments": {
+        "1": {
+          "name": "El dragón despierta",
+          "line": "Su rugido sacude la ladera y te alcanza."
+        },
+        "2": {
+          "name": "Lluvia de escamas",
+          "line": "Se sacude y las escamas cortan lo que venías encadenando."
+        }
       }
     },
     "dummy_basic": {
@@ -356,6 +366,16 @@
         "reply": "No vengo a despertarlo. Vengo a subir despacio.",
         "defeat": "Despacio, entonces. La campana va a callar mientras pasás.",
         "triumph": "Un golpe de más y la montaña tiembla. Volvé más despacio."
+      },
+      "moments": {
+        "1": {
+          "name": "Gran repique",
+          "line": "La campana suena y se te borra lo que venías encadenando."
+        },
+        "2": {
+          "name": "Campana rajada",
+          "line": "El bronce se raja con un grito que te deja sin guardia."
+        }
       }
     },
     "snow_ape": {
@@ -433,6 +453,16 @@
         "reply": "Estoy acá. Dejame respirar un rato por vos.",
         "defeat": "Dos cortos, uno largo… Así respiraba yo. Seguí vos.",
         "triumph": "Todavía no. Volvé a soñarme."
+      },
+      "moments": {
+        "1": {
+          "name": "Abre los ojos",
+          "line": "El aire de la cumbre se hiela alrededor de tus manos."
+        },
+        "2": {
+          "name": "Tormenta de escarcha",
+          "line": "Baja del cielo un viento de hielo."
+        }
       }
     },
     "paper_crane": {
@@ -514,7 +544,17 @@
       "reply": "Me enseñaron a respirar despacio. Dejame mostrarte.",
       "defeat": "Dos cortas, una larga… así. Ahora puedo dormir sin soñar.",
       "triumph": "Todavía no. Volvé cuando el aliento te alcance para dos.",
-      "lore": "El sueño que el dragón tiene de sí mismo: el muchacho que subió primero, antes de que existiera ninguna escuela."
+      "lore": "El sueño que el dragón tiene de sí mismo: el muchacho que subió primero, antes de que existiera ninguna escuela.",
+      "moments": {
+        "1": {
+          "name": "Camino de la Serpiente",
+          "line": "Cambia de forma y deshace tu ritmo."
+        },
+        "2": {
+          "name": "Camino de la Grulla",
+          "line": "Abre las alas y grita como el maestro."
+        }
+      }
     }
   },
   "intents": {

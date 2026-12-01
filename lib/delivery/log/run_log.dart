@@ -198,6 +198,11 @@ String eventsLine(List<CombatEvent> events) {
         'enemigo guardia $amount${blocks == null ? '' : ' bloquea ${blocks.name}'}',
       EnemyCharged(:final amount) => 'enemigo carga $amount',
       EnemyPhaseChanged(:final phase) => 'enemigo fase $phase',
+      QuestionAnswered(:final kind) => 'PREGUNTA ${kind.name} respondida',
+      QuestionFailed(:final kind, :final punish) =>
+        'pregunta ${kind.name} sin responder (+$punish)',
+      BossMoment(:final phase, :final kind, :final value) =>
+        'MOMENTO fase $phase: ${kind.name} $value',
       PlayerHit(:final damage, :final structure, :final blocked) =>
         'RECIBE $damage${structure > 0 ? ' (estr $structure)' : ''}'
             '${blocked ? ' bloqueado' : ''}',

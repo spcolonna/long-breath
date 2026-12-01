@@ -46,7 +46,7 @@
   },
   "deflect": { "enemyStructureLoss": 3, "breathBonus": 1 },
   "playerBreak": { "breathPenalty": 2 },
-  "enemyBreak": { "damagePct": 200, "phaseGuard": 8 },
+  "enemyBreak": { "damagePct": 200, "phaseGuard": 8, "askPunish": 4 },
   "paths": { "choices": 2 },
   "rewards": { "choices": 3, "pools": ["reward", "tiger", "snake", "crane"], "talismanChoices": 3,
     "rarityWeights": { "common": 4, "rare": 3, "legendary": 1 }, "raritySurcharge": { "rare": 5, "legendary": 15 } },

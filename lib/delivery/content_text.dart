@@ -62,6 +62,11 @@ class ContentText {
     return has('enemies', id, field) ? _get('enemies', id, field) : null;
   }
 
+  /// Momento firma de un jefe al entrar en la fase [phase] ([field]:
+  /// `name` o `line`). Null si no tiene.
+  String? enemyMoment(String id, int phase, String field) =>
+      _lookupIn(['enemies', id, 'moments', '$phase', field]);
+
   /// Lo que dice el maestro de la última subida (ver `masterRecapKey`).
   String masterRecap(String key, {int floor = 0, String enemy = ''}) =>
       _get('masterRecap', key)

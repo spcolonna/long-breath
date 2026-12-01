@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../model/awakening_def.dart';
 import '../model/enemy_def.dart';
 import '../model/enums.dart';
@@ -244,7 +246,11 @@ class CombatState {
     this.counterFree = false,
     this.style,
     this.trial = Trial.none,
+    this.tally = TurnTally.empty,
   });
+
+  /// Lo que hiciste en este turno (para las preguntas de los élites).
+  final TurnTally tally;
 
   /// Condición de la sala y reto de la pelea (ver `room.dart`).
   final Trial trial;
@@ -430,6 +436,7 @@ class CombatState {
         counterFree: counterFree ?? this.counterFree,
         style: style ?? this.style,
         trial: trial,
+        tally: tally,
       );
 
   bool get isOver => phase == CombatPhase.won || phase == CombatPhase.lost;
@@ -440,4 +447,85 @@ class CombatState {
     }
     return null;
   }
+}
+
+/// Lo que hiciste en el turno en curso: con esto se responden las preguntas
+/// de los élites. Se reinicia al empezar cada turno.
+class TurnTally {
+  const TurnTally({
+    this.types = 0,
+    this.breathed = false,
+    this.forms = 0,
+    this.startStance,
+    this.hurt = const [],
+    this.hits = const [],
+  });
+
+  static const empty = TurnTally();
+
+  /// Tipos de ataque usados (máscara por índice de [CardType]).
+  final int types;
+  final bool breathed;
+  final int forms;
+
+  /// Postura con la que empezó el turno.
+  final Stance? startStance;
+
+  /// Daño a la Vida y golpes de carta que recibió cada rival (por índice).
+  final List<int> hurt;
+  final List<int> hits;
+
+  int typeCount() {
+    var n = 0;
+    for (var m = types; m > 0; m >>= 1) {
+      n += m & 1;
+    }
+    return n;
+  }
+
+  int _at(List<int> l, int i) => i < l.length ? l[i] : 0;
+
+  /// Cuánto llevás de la pregunta [a] del rival [i] (para mostrarlo).
+  int progress(AskDef a, int i, {required int guard, required Stance stance}) =>
+      switch (a.kind) {
+        AskKind.variety => typeCount(),
+        AskKind.damage => _at(hurt, i),
+        AskKind.still => _at(hits, i),
+        AskKind.flurry => _at(hits, i),
+        AskKind.guard => guard,
+        AskKind.breathe => breathed ? 1 : 0,
+        AskKind.shift => startStance != null && stance != startStance ? 1 : 0,
+        AskKind.form => forms,
+      };
+
+  /// La pregunta [a] del rival [i] está respondida.
+  bool answers(AskDef a, int i, {required int guard, required Stance stance}) {
+    final p = progress(a, i, guard: guard, stance: stance);
+    return switch (a.kind) {
+      AskKind.still => p == 0,
+      AskKind.breathe || AskKind.shift || AskKind.form => p > 0,
+      _ => p >= a.value,
+    };
+  }
+
+  TurnTally copyWith({
+    int? types,
+    bool? breathed,
+    int? forms,
+    List<int>? hurt,
+    List<int>? hits,
+  }) => TurnTally(
+    types: types ?? this.types,
+    breathed: breathed ?? this.breathed,
+    forms: forms ?? this.forms,
+    startStance: startStance,
+    hurt: hurt ?? this.hurt,
+    hits: hits ?? this.hits,
+  );
+
+  /// Suma [n] al rival [i] en [l].
+  static List<int> bump(List<int> l, int i, int n) => [
+    for (var k = 0; k < math.max(l.length, i + 1); k++)
+      (k < l.length ? l[k] : 0) + (k == i ? n : 0),
+  ];
 }

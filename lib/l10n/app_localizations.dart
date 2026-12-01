@@ -6433,6 +6433,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cada pelea ganada suma 1 y el élite, 2. En cada umbral elegís una bendición del lugar, que dura hasta dejar la etapa.'**
   String get dominionHow;
+
+  /// No description provided for @askTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Pregunta'**
+  String get askTag;
+
+  /// No description provided for @askVariety.
+  ///
+  /// In es, this message translates to:
+  /// **'Golpeá con {n} tipos distintos'**
+  String askVariety(int n);
+
+  /// No description provided for @askDamage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacele {n} de daño'**
+  String askDamage(int n);
+
+  /// No description provided for @askStill.
+  ///
+  /// In es, this message translates to:
+  /// **'No lo golpees'**
+  String get askStill;
+
+  /// No description provided for @askFlurry.
+  ///
+  /// In es, this message translates to:
+  /// **'Golpealo {n} veces'**
+  String askFlurry(int n);
+
+  /// No description provided for @askGuard.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminá con {n} de Guardia'**
+  String askGuard(int n);
+
+  /// No description provided for @askBreathe.
+  ///
+  /// In es, this message translates to:
+  /// **'Respirá'**
+  String get askBreathe;
+
+  /// No description provided for @askShift.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiá de postura'**
+  String get askShift;
+
+  /// No description provided for @askForm.
+  ///
+  /// In es, this message translates to:
+  /// **'Completá una forma'**
+  String get askForm;
+
+  /// No description provided for @askAnswered.
+  ///
+  /// In es, this message translates to:
+  /// **'Respondida: no pega'**
+  String get askAnswered;
+
+  /// No description provided for @askAnsweredPop.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Respondida!'**
+  String get askAnsweredPop;
+
+  /// No description provided for @askFailedPop.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin responder'**
+  String get askFailedPop;
+
+  /// No description provided for @askHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pregunta del élite: si la respondés en este turno, su golpe no sale y ganás Flujo. Si no, pega {n} más.'**
+  String askHint(int n);
+
+  /// No description provided for @momentRoar.
+  ///
+  /// In es, this message translates to:
+  /// **'Perdés la Guardia y {n} de Aliento el próximo turno'**
+  String momentRoar(int n);
+
+  /// No description provided for @momentShatter.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus formas en curso vuelven a 0'**
+  String get momentShatter;
+
+  /// No description provided for @momentFrost.
+  ///
+  /// In es, this message translates to:
+  /// **'Robás {n} cartas menos el próximo turno'**
+  String momentFrost(int n);
+
+  /// No description provided for @momentStrike.
+  ///
+  /// In es, this message translates to:
+  /// **'Te golpea por {n}'**
+  String momentStrike(int n);
 }
 
 class _AppLocalizationsDelegate

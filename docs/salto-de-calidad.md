@@ -61,7 +61,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 - **Cómo medir:** % de turnos con desvío exacto (debería subir) y que la carta gratis no rompa el daño por turno en el simulador.
 
 ### 1.4 Enemigos que reaccionan
-> **Estado (26/11):** ✅ reacciones (repetir postura, quiebre, compañero caído) y roles de protector y sanador en 15 comunes. Falta: élites con «pregunta» y momento firma de jefes. Ver `NOTAS.md`.
+> **Estado (01/12):** ✅ reacciones (repetir postura, quiebre, compañero caído) y roles de protector y sanador en 15 comunes; cada élite pregunta antes de su golpe fuerte y cada fase de jefe tiene un momento firma. Ver `NOTAS.md`.
 
 - **Problema:** las 164 intenciones van en ciclo fijo y visible; una vez aprendido el ciclo, la pelea se resuelve sola.
 - **Propuesta:**

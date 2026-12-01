@@ -49,7 +49,7 @@ class StanceCircle extends CombatEvent {
 }
 
 /// Por qué cambió el Flujo.
-enum FlowCause { chain, deflect, form, hit, idle, counter, technique }
+enum FlowCause { chain, deflect, form, hit, idle, counter, technique, question }
 
 /// El Flujo cambió a [level] (ya acotado) por [cause].
 class FlowChanged extends CombatEvent {
@@ -377,4 +377,28 @@ class ChallengeMet extends CombatEvent {
 class ChallengeFailed extends CombatEvent {
   const ChallengeFailed(this.challenge);
   final Challenge challenge;
+}
+
+/// Respondiste la pregunta del élite [index]: su golpe no sale.
+class QuestionAnswered extends CombatEvent {
+  const QuestionAnswered(this.index, this.kind);
+  final int index;
+  final AskKind kind;
+}
+
+/// No respondiste la pregunta del élite [index]: pega [punish] más fuerte.
+class QuestionFailed extends CombatEvent {
+  const QuestionFailed(this.index, this.kind, this.punish);
+  final int index;
+  final AskKind kind;
+  final int punish;
+}
+
+/// Momento firma del jefe [index] al entrar en la fase [phase].
+class BossMoment extends CombatEvent {
+  const BossMoment(this.index, this.phase, this.kind, this.value);
+  final int index;
+  final int phase;
+  final MomentKind kind;
+  final int value;
 }

@@ -4096,4 +4096,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dominionHow =>
       'Each fight you win adds 1, an elite adds 2. At each threshold you pick a blessing of the place, which lasts until you leave the stage.';
+
+  @override
+  String get askTag => 'Question';
+
+  @override
+  String askVariety(int n) {
+    return 'Hit with $n different types';
+  }
+
+  @override
+  String askDamage(int n) {
+    return 'Deal $n damage';
+  }
+
+  @override
+  String get askStill => 'Don\'t hit it';
+
+  @override
+  String askFlurry(int n) {
+    return 'Hit it $n times';
+  }
+
+  @override
+  String askGuard(int n) {
+    return 'End with $n Guard';
+  }
+
+  @override
+  String get askBreathe => 'Breathe';
+
+  @override
+  String get askShift => 'Change stance';
+
+  @override
+  String get askForm => 'Complete a form';
+
+  @override
+  String get askAnswered => 'Answered: it won\'t strike';
+
+  @override
+  String get askAnsweredPop => 'Answered!';
+
+  @override
+  String get askFailedPop => 'Unanswered';
+
+  @override
+  String askHint(int n) {
+    return 'The elite\'s question: answer it this turn and its strike won\'t land, and you gain Flow. If not, it hits $n harder.';
+  }
+
+  @override
+  String momentRoar(int n) {
+    return 'You lose your Guard and $n Breath next turn';
+  }
+
+  @override
+  String get momentShatter => 'Your forms in progress reset to 0';
+
+  @override
+  String momentFrost(int n) {
+    return 'You draw $n fewer cards next turn';
+  }
+
+  @override
+  String momentStrike(int n) {
+    return 'It strikes you for $n';
+  }
 }

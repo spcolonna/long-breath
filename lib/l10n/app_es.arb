@@ -3620,5 +3620,78 @@
         "type": "int"
       }
     }
+  },
+  "askTag": "Pregunta",
+  "askVariety": "Golpeá con {n} tipos distintos",
+  "@askVariety": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "askDamage": "Hacele {n} de daño",
+  "@askDamage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "askStill": "No lo golpees",
+  "askFlurry": "Golpealo {n} veces",
+  "@askFlurry": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "askGuard": "Terminá con {n} de Guardia",
+  "@askGuard": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "askBreathe": "Respirá",
+  "askShift": "Cambiá de postura",
+  "askForm": "Completá una forma",
+  "askAnswered": "Respondida: no pega",
+  "askAnsweredPop": "¡Respondida!",
+  "askFailedPop": "Sin responder",
+  "askHint": "Pregunta del élite: si la respondés en este turno, su golpe no sale y ganás Flujo. Si no, pega {n} más.",
+  "@askHint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "momentRoar": "Perdés la Guardia y {n} de Aliento el próximo turno",
+  "@momentRoar": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "momentShatter": "Tus formas en curso vuelven a 0",
+  "momentFrost": "Robás {n} cartas menos el próximo turno",
+  "@momentFrost": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "momentStrike": "Te golpea por {n}",
+  "@momentStrike": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

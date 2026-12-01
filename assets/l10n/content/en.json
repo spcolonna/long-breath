@@ -241,6 +241,16 @@
         "reply": "I know you were snow. I came to breathe with you, not against you.",
         "defeat": "Climb. And tell the sleeper that its smallest scale still guards the forest.",
         "triumph": "Come back when the valley owes you something. It owes me everything."
+      },
+      "moments": {
+        "1": {
+          "name": "The dragon wakes",
+          "line": "Its roar shakes the slope and reaches you."
+        },
+        "2": {
+          "name": "Rain of scales",
+          "line": "It shakes itself and its scales cut through the chain you were building."
+        }
       }
     },
     "dummy_basic": {
@@ -356,6 +366,16 @@
         "reply": "I'm not here to wake it. I'm here to climb slowly.",
         "defeat": "Slowly, then. The bell will stay silent while you pass.",
         "triumph": "One strike too many and the mountain trembles. Come back slower."
+      },
+      "moments": {
+        "1": {
+          "name": "Great toll",
+          "line": "The bell rings and wipes out the chain you were building."
+        },
+        "2": {
+          "name": "Cracked bell",
+          "line": "The bronze cracks with a cry that leaves you unguarded."
+        }
       }
     },
     "snow_ape": {
@@ -433,6 +453,16 @@
         "reply": "I'm here. Let me breathe for you a while.",
         "defeat": "Two short, one long… That's how I used to breathe. Your turn now.",
         "triumph": "Not yet. Dream of me again."
+      },
+      "moments": {
+        "1": {
+          "name": "It opens its eyes",
+          "line": "The summit air freezes around your hands."
+        },
+        "2": {
+          "name": "Frost storm",
+          "line": "An icy wind falls from the sky."
+        }
       }
     },
     "paper_crane": {
@@ -514,7 +544,17 @@
       "reply": "I was taught to breathe slowly. Let me show you.",
       "defeat": "Two short, one long… like that. Now I can sleep without dreaming.",
       "triumph": "Not yet. Come back when your breath is enough for two.",
-      "lore": "The dragon's dream of itself: the young man who climbed first, before any school existed."
+      "lore": "The dragon's dream of itself: the young man who climbed first, before any school existed.",
+      "moments": {
+        "1": {
+          "name": "Way of the Snake",
+          "line": "It changes form and breaks your rhythm."
+        },
+        "2": {
+          "name": "Way of the Crane",
+          "line": "It spreads its wings and cries out like the master."
+        }
+      }
     }
   },
   "intents": {
