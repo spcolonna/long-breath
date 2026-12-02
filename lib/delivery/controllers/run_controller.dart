@@ -370,6 +370,13 @@ class RunController extends Notifier<RunState?> {
   /// La presentación de la etapa ya se vio: no se repite al volver al mapa.
   void introSeen() => _set(state!.copyWith(introShown: state!.stage));
 
+  /// Ya se contó el momento [beat] de la historia de esta etapa.
+  void storyTold(String beat) {
+    final key = '${state!.stage}:$beat';
+    if (state!.story.contains(key)) return;
+    _set(state!.copyWith(story: [...state!.story, key]), what: 'historia $key');
+  }
+
   void chooseLegacy(LegacyPick pick) =>
       _set(_engine.chooseLegacy(state!, pick), what: 'elige legado ${pick.name}');
 

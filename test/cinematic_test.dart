@@ -135,8 +135,10 @@ void main() {
     expect(find.byType(StageIntro), findsNothing);
 
     final prefs = await SharedPreferences.getInstance();
+    // Detrás de la presentación, Ming abre la historia de la etapa.
     expect(prefs.getStringList('long_breath.cinematics'), [
       'stage_qianyunshan',
+      'story_qianyunshan_open',
     ]);
     router.go('/');
     await tester.pump();

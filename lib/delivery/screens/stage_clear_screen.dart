@@ -21,6 +21,8 @@ import '../widgets/juice.dart';
 import '../widgets/lotus.dart';
 import '../widgets/camp_panel.dart';
 import '../widgets/scene_backdrop.dart';
+import '../widgets/cinematic.dart' show CinematicGate;
+import '../widgets/story_scene.dart';
 import '../feel.dart';
 
 /// Se venció al jefe de una etapa: la etapa queda sellada, el discípulo
@@ -55,6 +57,9 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
   /// La bendición que viaja a la etapa siguiente.
   String? _keep;
 
+  /// Ya cayó el sello: el acompañante de la etapa cierra su parte.
+  bool _tale = false;
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +79,7 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
       Haptics.lightImpact();
       audio.play(Sfx.fountainHeal);
     });
+    _at(1.0, () => setState(() => _tale = true));
   }
 
   void _at(double t, VoidCallback f) =>
@@ -184,7 +190,13 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
         ? next.enemyMods.fury + picoFury
         : 0;
 
-    return Scaffold(
+    final close =
+        _tale &&
+        ref.watch(cinematicsProvider) &&
+        !run.story.contains('${run.stage}:close') &&
+        text.story(done.id, 'close') != null;
+
+    final screen = Scaffold(
       body: SceneBackdrop(
         assets: const ['assets/art/ui/stage_clear_bg.webp'],
         veil: 0.4,
@@ -521,6 +533,25 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
           ),
         ),
       ),
+    );
+    if (!close) return screen;
+    return Stack(
+      children: [
+        screen,
+        Positioned.fill(
+          child: CinematicGate(
+            id: 'story_${done.id}_close',
+            builder: (full) => StoryScene(
+              stage: run.stage,
+              who: text.story(done.id, 'who') ?? '',
+              title: text.stage(done.id),
+              text: text.story(done.id, 'close', again: !full)!,
+              onDone: () =>
+                  ref.read(runControllerProvider.notifier).storyTold('close'),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

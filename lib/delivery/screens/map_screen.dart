@@ -36,6 +36,7 @@ import '../../domain/model/room.dart';
 import '../widgets/trial_widgets.dart';
 import '../widgets/memorial_tablet.dart';
 import '../widgets/stage_scene.dart' show LightWash;
+import '../widgets/story_scene.dart';
 
 class MapScreen extends ConsumerWidget {
   const MapScreen({super.key});
@@ -57,6 +58,8 @@ class MapScreen extends ConsumerWidget {
         run.introShown < run.stage &&
         run.visited.isEmpty &&
         run.phase == RunPhase.map;
+    final beat = intro ? null : _storyBeat(ref, run, stage, available);
+    final text = ref.watch(textProvider);
 
     final scaffold = Scaffold(
       appBar: AppBar(
@@ -144,6 +147,31 @@ class MapScreen extends ConsumerWidget {
         ),
       ),
     );
+    if (beat != null) {
+      return Stack(
+        children: [
+          scaffold,
+          Positioned.fill(
+            child: CinematicGate(
+              key: ValueKey('story_${stage.id}_$beat'),
+              id: 'story_${stage.id}_$beat',
+              builder: (full) => StoryScene(
+                stage: run.stage,
+                who: text.story(stage.id, 'who') ?? '',
+                title: text.act(
+                  stage.id,
+                  beat == 'open' ? stage.acts.first.id : beat,
+                  'name',
+                ),
+                text: text.story(stage.id, beat, again: !full)!,
+                onDone: () =>
+                    ref.read(runControllerProvider.notifier).storyTold(beat),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     if (!intro) return scaffold;
     return Stack(
       children: [
@@ -168,6 +196,33 @@ class MapScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// El momento de la historia de la etapa que toca contar ahora, si todavía
+/// no se contó en esta subida: la apertura en las primeras puertas y la
+/// entrada a la ladera y al umbral en las del primer piso de cada tramo.
+String? _storyBeat(
+  WidgetRef ref,
+  RunState run,
+  StageDef stage,
+  Set<String> available,
+) {
+  if (!ref.watch(cinematicsProvider) ||
+      run.phase != RunPhase.map ||
+      available.isEmpty ||
+      stage.acts.length != 3) {
+    return null;
+  }
+  final row = run.node(available.first).depth;
+  String? beat;
+  if (row == 0 && run.visited.isEmpty) {
+    beat = 'open';
+  } else {
+    final act = stage.actAt(row);
+    if (act > 0 && row == stage.actSpan(act).$1) beat = stage.acts[act].id;
+  }
+  if (beat == null || run.story.contains('${run.stage}:$beat')) return null;
+  return ref.watch(textProvider).story(stage.id, beat) == null ? null : beat;
 }
 
 /// El sendero: la ladera de la etapa sube a medida que se pisan salas; a

@@ -1623,6 +1623,65 @@
       }
     }
   },
+  "stageStory": {
+    "qianyunshan": {
+      "who": "Brother Ming",
+      "open": {
+        "text": "I'm heading up to gather herbs as far as the bamboo, so we'll climb together for a while. You watch the path ahead; I'll watch the ground. If something bleeds, tell me before it shows.",
+        "again": "Up again? Good. The herbs are waiting where you fell last time."
+      },
+      "ladera": {
+        "text": "In the bamboo grove no one fights face to face: they hide among the stalks and wait for you to get distracted. Breathe slowly. Whoever hurries makes noise.",
+        "again": "Listen to the stalks. When they all go quiet at once, someone is there."
+      },
+      "umbral": {
+        "text": "This is as far as I go. No one rings those bells: they ring on their own when something big breathes nearby. Go. I'll leave the basket open for when you come back down.",
+        "again": "The bells again. Go on, the basket is open."
+      },
+      "close": {
+        "text": "Ming finds you sitting among the clouds, the echo still buzzing in your ears. He bandages your hand without asking. \"The monastery is further up,\" he says. \"Look for Tie, the smith. He grumbles, but he knows how to listen to iron.\"",
+        "again": "Ming bandages your hand again. \"You know the way. Tie is waiting up there, grumbling.\""
+      }
+    },
+    "xuankongsi": {
+      "who": "Master Tie",
+      "open": {
+        "text": "You're the one Ming sent? Fine. Climb behind me and don't touch the chains: I forged them, but someone else nailed them in. This monastery stands out of sheer stubbornness.",
+        "again": "You came back. The chains still hold; just make sure you don't slacken."
+      },
+      "ladera": {
+        "text": "Hear the wood creak. Every beam has one of my nails. The monks here won't give way because they think yielding is falling. Show them you can pass without pushing.",
+        "again": "The beams creak like always. Walk firm, without pushing."
+      },
+      "umbral": {
+        "text": "Up there hangs the Great Bell. I cast it when I was young, and ever since it rings the same: that's why it bores me. If the Abbot strikes it, don't cover your ears. Count the strokes.",
+        "again": "The bell again. Count the strokes and step into the silence."
+      },
+      "close": {
+        "text": "The Great Bell is still trembling when Tie rests his hand on it. \"It never rang like that,\" he murmurs, almost smiling. \"Further up there are no beams or nails, only snow. You'll find the girl from the Azure Bird there. Climb with her.\"",
+        "again": "Tie listens to the bell until it goes still. \"Snow up there. Shuang must be waiting already.\""
+      }
+    },
+    "wolongding": {
+      "who": "Shuang",
+      "open": {
+        "text": "You made it! I bet you wouldn't. There's no path from here, only the tracks of those who climbed before, and the snow erases them fast. My master climbed this way. Let's see how far she got.",
+        "again": "You again. This time we get higher, want to bet?"
+      },
+      "ladera": {
+        "text": "Step where I step: the ice sings before it breaks. And take short breaths, the air up here costs double. My master used to say the cold doesn't fight; it waits.",
+        "again": "Step where I step. The ice sings before it breaks."
+      },
+      "umbral": {
+        "text": "Hear that? It isn't the wind. It's him, breathing. My master made it this far; here the Lady of the Wind wouldn't let her pass. She won't ask your leave. Don't ask hers either.",
+        "again": "The breathing again. Don't ask leave. Go through."
+      },
+      "close": {
+        "text": "The snow stops falling. Shuang sits beside you on the summit stone, out of breath, and for once she bets nothing. \"My master made it this far,\" she says at last. \"Now I know. Thank you for climbing with me.\"",
+        "again": "Shuang sits beside you on the summit. \"Up here again,\" she says, laughing. \"No one will believe it.\""
+      }
+    }
+  },
   "stageIntros": {
     "qianyunshan": "Stone trails among low clouds. Every climb begins here.",
     "xuankongsi": "A monastery pinned to the cliff face, held up by beams and faith. Its guardians let no one pass untested.",

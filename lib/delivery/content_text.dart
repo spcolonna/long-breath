@@ -87,6 +87,14 @@ class ContentText {
   String act(String stage, String act, String field) =>
       _lookupIn(['acts', stage, act, field]) ?? act;
 
+  /// Historia de la etapa [stage]: quién acompaña (`who`) o lo que dice en
+  /// el momento [beat] (`open`, `ladera`, `umbral`, `close`); [again], la
+  /// versión corta para las subidas que vuelven a pasar por ahí.
+  String? story(String stage, String beat, {bool again = false}) =>
+      beat == 'who'
+      ? _lookupIn(['stageStory', stage, 'who'])
+      : _lookupIn(['stageStory', stage, beat, again ? 'again' : 'text']);
+
   /// Lo que se ve al llegar a una etapa.
   String stageIntro(String id) => _get('stageIntros', id);
 

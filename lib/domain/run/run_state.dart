@@ -158,6 +158,7 @@ class RunState {
     this.locked = const [],
     this.eventId,
     this.seenEvents = const [],
+    this.story = const [],
     this.marks = const {},
     this.threads = const {},
     this.known = const {},
@@ -268,6 +269,10 @@ class RunState {
 
   /// Eventos que ya salieron en esta subida (no se repiten).
   final List<String> seenEvents;
+
+  /// Momentos de la historia de etapa ya contados en esta subida
+  /// (`<etapa>:<momento>`, p.ej. `0:ladera`).
+  final List<String> story;
 
   /// Marcas de eventos en dos partes, con la etapa en que se dejaron.
   final Map<String, int> marks;
@@ -436,6 +441,7 @@ class RunState {
     String? eventId,
     bool clearEventId = false,
     List<String>? seenEvents,
+    List<String>? story,
     Map<String, int>? marks,
     Set<String>? threads,
     Set<String>? known,
@@ -517,6 +523,7 @@ class RunState {
         locked: locked,
         eventId: clearEventId ? null : eventId ?? this.eventId,
         seenEvents: seenEvents ?? this.seenEvents,
+        story: story ?? this.story,
         marks: marks ?? this.marks,
         threads: threads ?? this.threads,
         known: known ?? this.known,
@@ -605,6 +612,7 @@ class RunState {
         'locked': locked,
         'eventId': eventId,
         'seenEvents': seenEvents,
+        'story': story,
         'marks': marks,
         if (threads.isNotEmpty) 'threads': [...threads],
         if (known.isNotEmpty) 'known': [...known],
@@ -697,6 +705,7 @@ class RunState {
         locked: ((j['locked'] as List?) ?? const []).cast<String>(),
         eventId: j['eventId'] as String?,
         seenEvents: ((j['seenEvents'] as List?) ?? const []).cast<String>(),
+        story: ((j['story'] as List?) ?? const []).cast<String>(),
         marks: ((j['marks'] as Map?) ?? const {}).cast<String, int>(),
         threads: {...((j['threads'] as List?) ?? const []).cast<String>()},
         known: {...((j['known'] as List?) ?? const []).cast<String>()},

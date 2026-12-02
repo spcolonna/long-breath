@@ -94,6 +94,7 @@ Si llega a 0, el próximo turno empieza con −2 de Aliento (mínimo 0) y la Est
 
 ## Mapa generado
 - **Tres tramos por etapa (02/12):** 18 salas: falda (0–5), ladera (6–11), umbral (12–17). Guardián y fuente cierran la falda y la ladera; fuente y jefe cierran el umbral. Cada tramo trae sus escenarios, rivales más duros (`acts[].enemyMods`) y su hora del día. El mapa muestra «Tramo · Sala n de 6» y un cartel al entrar a un tramo nuevo.
+- **Historia de etapa (02/12):** Ming (etapa 1), Tie (2) y Shuang (3) hablan al empezar la etapa, al entrar a la ladera y al umbral, y al vencer al jefe. Una vez por subida (`RunState.story`); la primera vez en la partida, entero; después, corto.
 - `run.floors` en `game_balance.json`: cada piso tiene un ancho (`width`, fijo o `[min, max]`), tipos con peso (`types`) y enemigos posibles (`enemies`).
 - Se genera en `RunEngine.newRun` con la semilla de la run (`lib/domain/run/map_gen.dart`) y se guarda en la run (`RunState.map`). Las subidas guardadas sin mapa se descartan.
 - Reglas: al menos un combate en cada piso que los permite; santuario, fuente, mercader y maestro como mucho uno por piso; mercader y maestro aparecen al menos una vez en el mapa; enemigos sin repetir dentro de un piso.

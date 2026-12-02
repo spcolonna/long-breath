@@ -165,6 +165,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 
 ### 3.4 Historia dentro de la etapa
 - **Propuesta:** cada etapa con apertura, encuentro central y cierre, y un personaje que acompaña ese tramo: Ming en el bosque, Tie en el monasterio, Shuang en la cumbre. Los retratos ya existen.
+- **Estado (02/12):** hecho. El acompañante habla al empezar la etapa, al entrar a la ladera y al umbral, y al vencer al jefe; texto entero la primera vez y corto en las siguientes (`StoryScene`, `stageStory`).
 
 ---
 

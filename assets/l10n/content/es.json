@@ -1623,6 +1623,65 @@
       }
     }
   },
+  "stageStory": {
+    "qianyunshan": {
+      "who": "Hermano Ming",
+      "open": {
+        "text": "Bajo a juntar hierbas hasta el bambú, así que subimos juntos un rato. Vos mirá para adelante; yo miro el suelo. Si te sangra algo, avisá antes de que se note.",
+        "again": "¿Otra vez arriba? Mejor. Las hierbas te esperan donde caíste la última vez."
+      },
+      "ladera": {
+        "text": "En el bambusal nadie pelea de frente: se esconden entre las cañas y esperan que te distraigas. Respirá despacio. El que se apura hace ruido.",
+        "again": "Escuchá las cañas. Cuando se callan todas juntas, hay alguien."
+      },
+      "umbral": {
+        "text": "Hasta acá llego yo. Esas campanas no las toca nadie: suenan solas cuando algo grande respira cerca. Andá. Te dejo el canasto abierto para cuando bajes.",
+        "again": "Las campanas otra vez. Andá, que el canasto está abierto."
+      },
+      "close": {
+        "text": "Ming te encuentra entre las nubes, con el eco todavía zumbándote en los oídos. Te venda la mano sin preguntar. «Más arriba está el monasterio», dice. «Buscá a Tie, el de la fragua. Gruñe, pero sabe escuchar el hierro».",
+        "again": "Ming te venda la mano otra vez. «Ya sabés el camino. Tie te espera arriba, gruñendo»."
+      }
+    },
+    "xuankongsi": {
+      "who": "Maestro Tie",
+      "open": {
+        "text": "¿Vos sos el que mandó Ming? Bien. Subí detrás de mí y no toques las cadenas: las forjé yo, pero las clavó otro. Este monasterio se sostiene de puro terco.",
+        "again": "Volviste. Las cadenas siguen firmes; vos fijate de no aflojar."
+      },
+      "ladera": {
+        "text": "Escuchá cómo cruje la madera. Cada viga tiene un clavo mío. Los monjes de acá no ceden el paso porque creen que ceder es caer. Mostrales que se puede pasar sin empujar.",
+        "again": "Las vigas crujen igual que siempre. Pasá firme, sin empujar."
+      },
+      "umbral": {
+        "text": "Ahí arriba está la Gran Campana. La fundí yo, de joven, y desde entonces suena siempre igual: por eso me aburre. Si el Abad la golpea, no te tapes los oídos. Contá los golpes.",
+        "again": "La campana, otra vez. Contá los golpes y entrá en el silencio."
+      },
+      "close": {
+        "text": "La Gran Campana todavía tiembla cuando Tie apoya la mano en ella. «Nunca había sonado así», murmura, casi sonriendo. «Más arriba no hay vigas ni clavos, solo nieve. Allá vas a encontrar a la chica del Ave Azul. Subí con ella».",
+        "again": "Tie escucha la campana hasta que se calla. «Arriba, la nieve. Shuang ya debe estar esperando»."
+      }
+    },
+    "wolongding": {
+      "who": "Shuang",
+      "open": {
+        "text": "¡Llegaste! Te aposté a que no. Desde acá no hay sendero, solo las huellas de los que subieron antes, y la nieve las borra rápido. Mi maestra subió por acá. Vamos a ver hasta dónde llegó.",
+        "again": "Otra vez vos. Esta vez llegamos más arriba, ¿apostamos?"
+      },
+      "ladera": {
+        "text": "Pisá donde piso yo: el hielo canta antes de romperse. Y respirá corto, que el aire acá arriba cuesta el doble. Mi maestra decía que el frío no pelea; espera.",
+        "again": "Pisá donde piso yo. El hielo canta antes de romperse."
+      },
+      "umbral": {
+        "text": "¿Lo oís? No es el viento. Es él, respirando. Hasta acá llegó mi maestra; acá la Dama del Viento no la dejó pasar. A vos no te va a pedir permiso. Vos tampoco se lo pidas.",
+        "again": "La respiración, otra vez. No pidas permiso. Pasá."
+      },
+      "close": {
+        "text": "La nieve deja de caer. Shuang se sienta a tu lado en la piedra de la cumbre, sin aliento, y por una vez no apuesta nada. «Mi maestra llegó hasta acá», dice al fin. «Ahora lo sé. Gracias por subir conmigo».",
+        "again": "Shuang se sienta a tu lado en la cumbre. «Otra vez arriba», dice, y se ríe. «Nadie va a creerlo»."
+      }
+    }
+  },
   "stageIntros": {
     "qianyunshan": "Senderos de piedra entre nubes bajas. Acá empieza toda subida.",
     "xuankongsi": "Un monasterio clavado en la pared del abismo, sostenido por vigas y fe. Sus guardianes no dejan pasar a nadie sin probarlo.",

@@ -446,3 +446,10 @@ macOS no tiene `timeout`.
 - Regla de descanso: si arriba espera una fuente fija, se fuerza pelea una sala antes (no más de 2 seguidas sin pelear).
 - Simulación Normal, sin árbol, 300 runs (antes → ahora): promedio 27/4/0 → 34/5/1; experto 67/21/8 → 68/24/9. Sin la dureza por tramo el juego quedaba fácil (experto 82/49/31): las fuentes extra y los premios pesan. Minutos de una victoria del experto: ~70 → ~93.
 - Pendiente: verlo en el teléfono (cartel de tramo, guardián temprano de la falda en la etapa 1). Los umbrales del dominio (4/8) quedaron igual; con etapas más largas se llega antes, evaluar un tercero.
+
+## Historia dentro de cada etapa (02/12) — salto §3.4
+- Un acompañante por etapa: **Ming** (bosque), **Tie** (monasterio), **Shuang** (cumbre). Habla en cuatro momentos: apertura (primeras puertas, después de la presentación de la etapa), entrada a la ladera, entrada al umbral y cierre (al vencer al jefe en `StageClearScreen`; en la cumbre, en `ResultScreen` al ganar).
+- Hilo: Ming te lleva hasta Tie, Tie te manda con Shuang, y Shuang busca hasta dónde llegó su maestra (la Dama del Viento no la dejó pasar); al final agradece.
+- Escena `StoryScene` (`lib/delivery/widgets/story_scene.dart`): velo de papel, retrato con sello, quién habla · lugar y el texto; se toca para seguir (ignora toques los primeros 450 ms). Una vez por subida (`RunState.story`, `<etapa>:<momento>`); la primera vez en la partida el texto entero y después una versión corta (`CinematicGate`, `story_<etapa>_<momento>`).
+- Texto en contenido `stageStory.<etapa>.{who, open|ladera|umbral|close.{text, again}}` (es/en). Sin arte nuevo.
+- Pendiente: verlo en el teléfono (que el retrato y el texto entren en pantallas chicas).

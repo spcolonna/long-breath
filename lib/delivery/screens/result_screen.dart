@@ -17,6 +17,8 @@ import '../providers.dart';
 import '../controllers/climb.dart';
 import '../theme.dart';
 import '../widgets/scene_backdrop.dart';
+import '../widgets/cinematic.dart' show CinematicGate;
+import '../widgets/story_scene.dart';
 import '../widgets/difficulty_sheet.dart';
 import '../widgets/hito_tile.dart';
 import '../widgets/jade.dart';
@@ -174,8 +176,18 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       if (n != null) won ? t.resultSummitNo(n) : t.resultFellNo(n),
     ];
     const lineAt = [0.26, 0.36, 0.46];
+    // Hecha la cumbre, quien acompañó la última etapa cierra su parte.
+    final stages = ref.watch(dataProvider).balance.stages;
+    final last = stages[run.stage].id;
+    final close =
+        won &&
+        !daily &&
+        stages.length == 3 &&
+        ref.watch(cinematicsProvider) &&
+        !run.story.contains('${run.stage}:close') &&
+        text.story(last, 'close') != null;
 
-    return Scaffold(
+    final screen = Scaffold(
       body: SceneBackdrop(
         // Perder frente al muro de la escuela; ganar, frente a la cumbre.
         assets: won
@@ -574,6 +586,25 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           ),
         ),
       ),
+    );
+    if (!close) return screen;
+    return Stack(
+      children: [
+        screen,
+        Positioned.fill(
+          child: CinematicGate(
+            id: 'story_${last}_close',
+            builder: (full) => StoryScene(
+              stage: run.stage,
+              who: text.story(last, 'who') ?? '',
+              title: text.stage(last),
+              text: text.story(last, 'close', again: !full)!,
+              onDone: () =>
+                  ref.read(runControllerProvider.notifier).storyTold('close'),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
