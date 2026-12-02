@@ -1092,7 +1092,7 @@
   "lesForms11": "¡Forma completa! Además del efecto de la carta: 14 de daño, 6 de Estructura y robás 2 cartas. En la subida, las formas se aprenden como recompensa al ganar combates.",
   "lesForms12": "Terminá el combate.",
   "lesClimbSlide1Title": "La montaña",
-  "lesClimbSlide1": "Cada etapa es un sendero de 13 salas montaña arriba. Al terminar cada sala elegís entre dos o tres puertas, y cada pelea muestra qué premio hay del otro lado. La barra de altitud dice cuánto subiste y dónde esperan el guardián, la fuente y el jefe.",
+  "lesClimbSlide1": "Cada etapa es un sendero de 18 salas montaña arriba, en tres tramos: falda, ladera y umbral. Al terminar cada sala elegís entre dos o tres puertas, y cada pelea muestra qué premio hay del otro lado. La barra de altitud dice cuánto subiste y dónde esperan los guardianes, las fuentes y el jefe.",
   "lesClimbSlide2Title": "Las puertas",
   "lesClimbSlide2": "Cada sello es un lugar: una pelea común (武), el guardián o un desvío con un rival fuerte que deja talismán (精), el jefe (龙), la fuente (泉), el santuario (庙), un evento (缘), el maestro errante (师) y el mercader (商). Las peleas no se pueden esquivar todas: el sendero siempre te pone rivales.",
   "lesClimbSlide3Title": "El cofre",
@@ -3695,5 +3695,27 @@
     }
   },
   "campKeepTitle": "Una bendición viaja con vos",
-  "campKeepHint": "Las demás se quedan en este lugar. Elegí cuál te llevás a la etapa siguiente."
+  "campKeepHint": "Las demás se quedan en este lugar. Elegí cuál te llevás a la etapa siguiente.",
+  "actTitle": "{act} · Sala {n} de {total}",
+  "actLabel": "Tramo {n}",
+  "@actTitle": {
+    "placeholders": {
+      "act": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@actLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -181,16 +181,20 @@ void main() {
     expect(RunEngine.timeOfDay('alba', 12, 13), 'ocaso');
     expect(RunEngine.timeOfDay('niebla', 12, 13), 'niebla');
     expect(RunEngine.timeOfDay('alba', 6, 13), 'alba');
+    // Con tres tramos manda el tramo.
+    expect(RunEngine.timeOfDay('ocaso', 12, 18, act: 0), 'alba');
+    expect(RunEngine.timeOfDay('alba', 3, 18, act: 2), 'ocaso');
     for (var seed = 1; seed <= 20; seed++) {
       var r = run.newRun(seed: seed);
-      for (var step = 0; step < 13 && r.phase == RunPhase.map; step++) {
+      final stage = run.data.balance.stages[0];
+      for (var step = 0; step < 18 && r.phase == RunPhase.map; step++) {
         final doors = run.enterable(r).map(r.node).toList();
         if (doors.isEmpty) break;
-        final n = run.depthsOf(r);
         for (final d in doors) {
           if (d.light == null) continue;
-          if (d.depth / (n - 1) < 0.4) expect(d.light, isNot('ocaso'));
-          if (d.depth / (n - 1) >= 0.7) expect(d.light, isNot('alba'));
+          final f = stage.actAt(d.depth) / 2;
+          if (f < 0.4) expect(d.light, isNot('ocaso'));
+          if (f >= 0.7) expect(d.light, isNot('alba'));
         }
         r = settle(run, run.enter(r, doors.first.id));
       }

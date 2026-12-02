@@ -973,8 +973,10 @@ void main() {
       final m = run.data.balance.merchant;
       var r = shop();
       final card = r.shopCards.firstWhere((c) => c != r.shopSale);
+      final price = run.cardPrice(r, card);
+      expect(price, greaterThanOrEqualTo(m.card));
       r = run.buyCard(r, card);
-      expect(r.jade, 200 - m.card);
+      expect(r.jade, 200 - price);
       expect(r.deck.last.cardId, card);
       expect(r.shopCards, isNot(contains(card)));
       final t = r.shopTalisman!;
@@ -990,7 +992,7 @@ void main() {
           reason: 'una vez por visita');
       r = run.buyUpgrade(r, r.deck.first.uid);
       expect(r.deck.first.upgrades, run.data.balance.fountainUpgrade);
-      expect(r.jade, 200 - m.card - m.talisman - after.remove - after.upgrade);
+      expect(r.jade, 200 - price - m.talisman - after.remove - after.upgrade);
       r = run.leaveShop(r);
       expect(r.phase, RunPhase.map);
       expect(r.shopCards, isEmpty);
@@ -1228,15 +1230,15 @@ void main() {
     test('el élite del desvío paga mejor: talismán raro, cartas raras y '
         'jade', () {
       const map = [
-        MapNodeDef(id: 'f5a', type: NodeType.combat, enemy: 'monk', next: []),
-        MapNodeDef(id: 'f5b', type: NodeType.combat, enemy: 'golem', next: []),
+        MapNodeDef(id: 'f9a', type: NodeType.combat, enemy: 'monk', next: []),
+        MapNodeDef(id: 'f9b', type: NodeType.combat, enemy: 'golem', next: []),
       ];
       for (var seed = 0; seed < 50; seed++) {
         final base = at(seed).copyWith(
           map: map,
           weapon: real.data.weapons.keys.first,
-          currentNode: 'f5a',
-          visited: ['f5a'],
+          currentNode: 'f9a',
+          visited: ['f9a'],
           phase: RunPhase.combat,
         );
         expect(real.atDetour(base), isTrue);

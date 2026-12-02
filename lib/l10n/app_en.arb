@@ -431,7 +431,7 @@
   "lesForms11": "Form complete! On top of the card's effect: 14 damage, 6 Structure, and you draw 2 cards. On the climb, you learn forms as rewards for winning fights.",
   "lesForms12": "Finish the fight.",
   "lesClimbSlide1Title": "The mountain",
-  "lesClimbSlide1": "Each stage is a trail of 13 rooms up the mountain. After each room you choose between two or three doors, and each fight shows what reward lies on the other side. The altitude bar shows how far you've climbed and where the guardian, the fountain and the boss await.",
+  "lesClimbSlide1": "Each stage is a trail of 18 rooms up the mountain, in three stretches: foot, slope and threshold. After each room you choose between two or three doors, and each fight shows what reward lies on the other side. The altitude bar shows how far you've climbed and where the guardians, the fountains and the boss await.",
   "lesClimbSlide2Title": "The doors",
   "lesClimbSlide2": "Each seal is a place: a common fight (武), the guardian or a detour with a strong foe who drops a talisman (精), the boss (龙), the fountain (泉), the shrine (庙), an event (缘), the wandering master (师) and the merchant (商). You can't dodge every fight: the trail always puts foes in your way.",
   "lesClimbSlide3Title": "The chest",
@@ -1109,5 +1109,7 @@
   "momentFrost": "You draw {n} fewer cards next turn",
   "momentStrike": "It strikes you for {n}",
   "campKeepTitle": "One blessing travels with you",
-  "campKeepHint": "The others stay in this place. Choose which one you take to the next stage."
+  "campKeepHint": "The others stay in this place. Choose which one you take to the next stage.",
+  "actTitle": "{act} · Room {n} of {total}",
+  "actLabel": "Stretch {n}"
 }

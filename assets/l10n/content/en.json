@@ -1570,6 +1570,59 @@
     "wolongding_3": "If you make it, don't fear what you see carved. It's a promise, not a sentence.",
     "wolongding_4": "There are three Paths to the summit. I never managed to choose one."
   },
+  "acts": {
+    "qianyunshan": {
+      "falda": {
+        "name": "Foot of the Clouds",
+        "hanzi": "麓",
+        "line": "Worn stones and low mist. The first rivals take your measure."
+      },
+      "ladera": {
+        "name": "Bamboo Grove",
+        "hanzi": "竹",
+        "line": "Bamboo closes over the path. No one here fights in the open."
+      },
+      "umbral": {
+        "name": "Threshold of Bells",
+        "hanzi": "门",
+        "line": "Bells ring above. Something large waits at the top."
+      }
+    },
+    "xuankongsi": {
+      "falda": {
+        "name": "Stairway of the Abyss",
+        "hanzi": "梯",
+        "line": "Steps nailed into the rock. Below, only clouds."
+      },
+      "ladera": {
+        "name": "Hanging Walkways",
+        "hanzi": "栈",
+        "line": "Creaking beams and monks who will not give way."
+      },
+      "umbral": {
+        "name": "Bell Tower",
+        "hanzi": "钟",
+        "line": "Every stroke of the bell shakes the whole monastery."
+      }
+    },
+    "wolongding": {
+      "falda": {
+        "name": "Snowy Pass",
+        "hanzi": "雪",
+        "line": "The snow erases the tracks of those who climbed before."
+      },
+      "ladera": {
+        "name": "Glacier",
+        "hanzi": "冰",
+        "line": "The ice creaks underfoot and the air grows thin."
+      },
+      "umbral": {
+        "name": "Dragon's Threshold",
+        "hanzi": "息",
+        "line": "Among the clouds, an enormous breath can be heard."
+      }
+    }
+  },
   "stageIntros": {
     "qianyunshan": "Stone trails among low clouds. Every climb begins here.",
     "xuankongsi": "A monastery pinned to the cliff face, held up by beams and faith. Its guardians let no one pass untested.",

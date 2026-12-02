@@ -2687,7 +2687,7 @@ abstract class AppLocalizations {
   /// No description provided for @lesClimbSlide1.
   ///
   /// In es, this message translates to:
-  /// **'Cada etapa es un sendero de 13 salas montaña arriba. Al terminar cada sala elegís entre dos o tres puertas, y cada pelea muestra qué premio hay del otro lado. La barra de altitud dice cuánto subiste y dónde esperan el guardián, la fuente y el jefe.'**
+  /// **'Cada etapa es un sendero de 18 salas montaña arriba, en tres tramos: falda, ladera y umbral. Al terminar cada sala elegís entre dos o tres puertas, y cada pelea muestra qué premio hay del otro lado. La barra de altitud dice cuánto subiste y dónde esperan los guardianes, las fuentes y el jefe.'**
   String get lesClimbSlide1;
 
   /// No description provided for @lesClimbSlide2Title.
@@ -6547,6 +6547,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las demás se quedan en este lugar. Elegí cuál te llevás a la etapa siguiente.'**
   String get campKeepHint;
+
+  /// No description provided for @actTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{act} · Sala {n} de {total}'**
+  String actTitle(String act, int n, int total);
+
+  /// No description provided for @actLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramo {n}'**
+  String actLabel(int n);
 }
 
 class _AppLocalizationsDelegate

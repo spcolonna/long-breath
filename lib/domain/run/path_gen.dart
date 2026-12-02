@@ -78,9 +78,12 @@ bool _fightable(FloorDef f) => (f.types[NodeType.combat] ?? 0) > 0;
     for (var d = ctx.depth; d < floors.length; d++)
       if (_fightable(floors[d])) d,
   ].length;
+  // Si arriba espera un descanso fijo (la fuente del campamento), cuenta.
+  final restAhead =
+      ctx.depth + 1 < floors.length && !_fightable(floors[ctx.depth + 1]);
   final mustFight =
       _fightable(f) &&
-      (ctx.restStreak >= rules.maxRest ||
+      (ctx.restStreak >= rules.maxRest - (restAhead ? 1 : 0) ||
           ctx.fights + ahead <= rules.minFights);
   final free = _fightable(f) && f.maxWidth > 1 && !mustFight;
 

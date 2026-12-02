@@ -73,7 +73,8 @@ void main() {
 
   bool fight(MapNodeDef n) => n.type == NodeType.combat;
 
-  test('cada etapa: 13 salas, con élite, fuente y jefe al final', () {
+  test('cada etapa: 18 salas en tres tramos, guardián y fuente al cerrar '
+      'los dos primeros, fuente y jefe al final', () {
     for (var seed = 1; seed <= 60; seed++) {
       var r = run.newRun(seed: seed);
       for (var st = 0; st < b.stages.length; st++) {
@@ -83,10 +84,16 @@ void main() {
         final trail = [for (final id in end.visited) end.node(id)];
         expect(trail.last.enemy, floors.last.enemies.single);
         expect(trail[trail.length - 2].type, NodeType.fountain);
-        expect(
-          run.data.enemy(trail[trail.length - 3].enemy!).rank,
-          EnemyRank.elite,
-        );
+        final acts = b.stages[st].acts;
+        expect(acts, hasLength(3));
+        for (final a in acts.skip(1)) {
+          expect(trail[a.from - 1].type, NodeType.fountain);
+          expect(
+            run.data.enemy(trail[a.from - 2].enemy!).rank,
+            EnemyRank.elite,
+            reason: 'semilla $seed etapa $st tramo ${a.id}',
+          );
+        }
         if (st == b.stages.length - 1) {
           expect(end.phase, RunPhase.victory);
           break;

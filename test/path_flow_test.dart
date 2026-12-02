@@ -50,7 +50,7 @@ void main() {
     await settle();
 
     expect(find.byType(AltitudeBar), findsOneWidget);
-    expect(find.text('Sala 1 de 13 · Mañana'), findsOneWidget);
+    expect(find.text('Falda de las nubes · Sala 1 de 6'), findsOneWidget);
     expect(find.text('0 m'), findsWidgets);
     // Las puertas no dicen qué hay: muestran la pista del mundo y el tramo
     // (gratis en la primera fila); el premio se ve al ganar.
@@ -74,7 +74,7 @@ void main() {
     await settle();
     expect(find.text('Terminar turno'), findsOneWidget);
     // La cabecera del combate dice la altura del sendero.
-    expect(find.textContaining('· 1/13'), findsOneWidget);
+    expect(find.textContaining('· 1/18'), findsOneWidget);
 
     // Gana la sala de un golpe (a 1 de Vida, todos los del grupo).
     final combat = container.read(combatControllerProvider.notifier);
@@ -105,6 +105,20 @@ void main() {
     final won = container.read(runControllerProvider)!;
     expect(won.phase, RunPhase.reward);
     expect(won.rewardKind, isNotNull);
+    expect(tester.takeException(), isNull);
+
+    // Al empezar la ladera: su cartel y la sala dentro del tramo.
+    final ladera = container
+        .read(runEngineProvider)
+        .debugStart(seed: 2, stage: 0, floor: 7);
+    container
+        .read(runControllerProvider.notifier)
+        .resume(ladera.copyWith(phase: RunPhase.map));
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/map');
+    await settle();
+    expect(find.text('Bambusal · Sala 1 de 6'), findsOneWidget);
+    expect(find.text('Bambusal'), findsOneWidget);
+    expect(find.text('TRAMO 2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

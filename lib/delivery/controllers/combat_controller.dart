@@ -93,6 +93,7 @@ class CombatController extends Notifier<CombatView?> {
       difficulty: run.difficulty,
       pico: run.pico,
       stage: run.stage,
+      act: ref.read(runEngineProvider).actOf(run),
       seed: seed,
       forms: run.knownForms,
       talismans: run.talismans,

@@ -16,6 +16,7 @@ import '../theme.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/cinematic.dart';
 import '../widgets/deck_sheet.dart';
+import '../content_text.dart';
 import '../labels.dart';
 import '../widgets/difficulty_sheet.dart';
 import '../widgets/jade.dart';
@@ -264,6 +265,7 @@ class _PathViewState extends ConsumerState<_PathView>
     final data = ref.watch(dataProvider);
     final engine = ref.watch(runEngineProvider);
     final t = AppLocalizations.of(context);
+    final text = ref.watch(textProvider);
     final stage = data.balance.stages[run.stage];
     final depths = engine.depthsOf(run);
     final climbed = engine.climbed(run);
@@ -273,7 +275,13 @@ class _PathViewState extends ConsumerState<_PathView>
     ];
     // La hora del día va con la altitud: mañana, mediodía, atardecer.
     final row = doors.isEmpty ? climbed : doors.first.depth;
-    final f = depths <= 1 ? 0.0 : row / (depths - 1);
+    // Con tramos, la hora va con el tramo (falda, ladera, umbral).
+    final act = stage.actAt(row);
+    final f = stage.acts.length == 3
+        ? act / 2
+        : depths <= 1
+        ? 0.0
+        : row / (depths - 1);
     final dusk = f >= 0.7;
     final day = f < 0.4
         ? t.dayMorning
@@ -385,7 +393,9 @@ class _PathViewState extends ConsumerState<_PathView>
                 left: left,
                 right: 8,
                 child: Text(
-                  '${t.pathTitle(math.min(climbed + 1, depths), depths)} · $day',
+                  stage.acts.isEmpty
+                      ? '${t.pathTitle(math.min(climbed + 1, depths), depths)} · $day'
+                      : _actTitle(t, text, stage, act, row),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 15,
@@ -395,6 +405,29 @@ class _PathViewState extends ConsumerState<_PathView>
                   ),
                 ),
               ),
+              // Al entrar a un tramo nuevo, su nombre y una línea.
+              if (act > 0 &&
+                  tablet == null &&
+                  doors.isNotEmpty &&
+                  row == stage.actSpan(act).$1)
+                Positioned(
+                  left: left,
+                  right: 8,
+                  top: doorsTop + 150,
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _picked == null && _going == null ? 1 : 0,
+                      duration: const Duration(milliseconds: 260),
+                      child: _ActBanner(
+                      key: ValueKey('act_${run.stage}_$act'),
+                      hanzi: text.act(stage.id, stage.acts[act].id, 'hanzi'),
+                      name: text.act(stage.id, stage.acts[act].id, 'name'),
+                      line: text.act(stage.id, stage.acts[act].id, 'line'),
+                      label: t.actLabel(act + 1),
+                      ),
+                    ),
+                  ),
+                ),
               for (var i = 0; i < doors.length; i++)
                 Positioned(
                   left: doorCenter(i).dx - slot / 2,
@@ -1059,4 +1092,87 @@ class KeyCount extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// «Bambusal · Sala 2 de 6»: el tramo y la sala dentro de él.
+String _actTitle(
+  AppLocalizations t,
+  ContentText text,
+  StageDef stage,
+  int act,
+  int row,
+) {
+  final (from, to) = stage.actSpan(act);
+  final n = (row - from + 1).clamp(1, to - from + 1);
+  return t.actTitle(text.act(stage.id, stage.acts[act].id, 'name'), n, to - from + 1);
+}
+
+/// Cartel del tramo que empieza: sello, nombre y una línea. Entra con
+/// tinta y se queda tenue mientras se eligen las puertas.
+class _ActBanner extends StatelessWidget {
+  const _ActBanner({
+    super.key,
+    required this.hanzi,
+    required this.name,
+    required this.line,
+    required this.label,
+  });
+
+  final String hanzi;
+  final String name;
+  final String line;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final card = PaperPanel(
+      child: Row(
+        children: [
+          InkSeal(hanzi: hanzi, color: Palette.lacquer, size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 1.4,
+                    fontWeight: FontWeight.w700,
+                    color: Palette.textDim,
+                  ),
+                ),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: Palette.text,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  line,
+                  style: const TextStyle(fontSize: 13, color: Palette.textDim),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (calm(context)) return card;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: child),
+      ),
+      child: card,
+    );
+  }
 }

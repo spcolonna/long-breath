@@ -1591,7 +1591,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lesClimbSlide1 =>
-      'Cada etapa es un sendero de 13 salas montaña arriba. Al terminar cada sala elegís entre dos o tres puertas, y cada pelea muestra qué premio hay del otro lado. La barra de altitud dice cuánto subiste y dónde esperan el guardián, la fuente y el jefe.';
+      'Cada etapa es un sendero de 18 salas montaña arriba, en tres tramos: falda, ladera y umbral. Al terminar cada sala elegís entre dos o tres puertas, y cada pelea muestra qué premio hay del otro lado. La barra de altitud dice cuánto subiste y dónde esperan los guardianes, las fuentes y el jefe.';
 
   @override
   String get lesClimbSlide2Title => 'Las puertas';
@@ -4180,4 +4180,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get campKeepHint =>
       'Las demás se quedan en este lugar. Elegí cuál te llevás a la etapa siguiente.';
+
+  @override
+  String actTitle(String act, int n, int total) {
+    return '$act · Sala $n de $total';
+  }
+
+  @override
+  String actLabel(int n) {
+    return 'Tramo $n';
+  }
 }

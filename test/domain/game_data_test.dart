@@ -118,7 +118,7 @@ void main() {
 
   test('pisos del mapa: enemigos válidos, santuario, fuente, élite y jefe', () {
     final floors = data.balance.floors;
-    expect(floors, hasLength(13));
+    expect(floors, hasLength(18));
     for (final f in floors) {
       for (final e in f.enemies) {
         expect(data.enemies.containsKey(e), isTrue, reason: e);
@@ -126,9 +126,12 @@ void main() {
       expect(f.minWidth, lessThanOrEqualTo(f.maxWidth));
     }
     expect(floors[2].types.keys, [NodeType.shrine]);
-    // Élite, después la fuente y arriba el jefe.
-    expect(floors[10].enemies, ['monk', 'lion', 'fan']);
-    expect(floors[11].types.keys, [NodeType.fountain]);
+    // Guardián y fuente al cerrar cada tramo; arriba, fuente y jefe.
+    for (final d in [4, 10]) {
+      expect(floors[d].enemies, ['monk', 'lion', 'fan']);
+      expect(floors[d + 1].types.keys, [NodeType.fountain]);
+    }
+    expect(floors[16].types.keys, [NodeType.fountain]);
     expect(floors.last.enemies, ['dragon']);
     expect(data.balance.jadeElite, 0, reason: 'la élite paga con un talismán');
     // El mercader es una puerta que aparece cuando toca, no un tipo de piso.
@@ -141,16 +144,21 @@ void main() {
     expect(floors[3].packs.keys, contains(2));
   });
 
-  test('tres etapas de 13 salas, cada una con élite, fuente y jefe', () {
+  test('tres etapas de 18 salas en tres tramos, con guardianes, fuentes y '
+      'jefe', () {
     final stages = data.balance.stages;
     expect(stages.map((s) => s.id), ['qianyunshan', 'xuankongsi', 'wolongding']);
-    expect(data.balance.totalFloors, 39);
+    expect(data.balance.totalFloors, 54);
     for (final st in stages) {
-      expect(st.floors, hasLength(13), reason: st.id);
-      expect(st.floors[11].types.keys, [NodeType.fountain], reason: st.id);
-      for (final e in st.floors[10].enemies) {
-        expect(data.enemy(e).rank, EnemyRank.elite, reason: e);
+      expect(st.floors, hasLength(18), reason: st.id);
+      expect([for (final a in st.acts) a.from], [0, 6, 12], reason: st.id);
+      for (final d in [4, 10]) {
+        expect(st.floors[d + 1].types.keys, [NodeType.fountain], reason: st.id);
+        for (final e in st.floors[d].enemies) {
+          expect(data.enemy(e).rank, EnemyRank.elite, reason: e);
+        }
       }
+      expect(st.floors[16].types.keys, [NodeType.fountain], reason: st.id);
       expect(data.enemy(st.floors.last.enemies.single).rank, EnemyRank.boss);
       for (final f in st.floors) {
         for (final e in f.enemies) {

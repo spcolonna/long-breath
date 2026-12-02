@@ -172,6 +172,8 @@ class CombatEngine {
     Difficulty? difficulty,
     int pico = 0,
     int stage = 0,
+    // Tramo de la etapa (falda, ladera, umbral): cada uno endurece un poco.
+    int act = 0,
     int? maxHp,
     Iterable<String>? forms,
     List<String> talismans = const [],
@@ -202,8 +204,12 @@ class CombatEngine {
         ? const DifficultyDef(hanzi: '', playerHp: 0, fountainHeal: 0)
         : b.difficulty(difficulty);
     // Los Picos se suman encima de la dificultad.
+    final st = stage < b.stages.length ? b.stages[stage] : null;
     final pm = b.picoMods(pico) +
-        (stage < b.stages.length ? b.stages[stage].enemyMods : const PicoDef());
+        (st?.enemyMods ?? const PicoDef()) +
+        (st != null && act > 0 && act < st.acts.length
+            ? st.acts[act].enemyMods
+            : const PicoDef());
     // La regla propia de la etapa (solo en la subida, no en lecciones).
     final sr = stageRule && stage < b.stages.length
         ? b.stages[stage].rule

@@ -1570,6 +1570,59 @@
     "wolongding_3": "Si llegás, no tengas miedo de lo que veas tallado. Es una promesa, no una condena.",
     "wolongding_4": "Hay tres caminos hasta la cumbre. Yo no supe elegir ninguno."
   },
+  "acts": {
+    "qianyunshan": {
+      "falda": {
+        "name": "Falda de las nubes",
+        "hanzi": "麓",
+        "line": "Piedras gastadas y niebla baja. Los primeros rivales miden tu paso."
+      },
+      "ladera": {
+        "name": "Bambusal",
+        "hanzi": "竹",
+        "line": "El bambú se cierra sobre el sendero. Acá nadie pelea a cara descubierta."
+      },
+      "umbral": {
+        "name": "Umbral de las campanas",
+        "hanzi": "门",
+        "line": "Arriba suenan campanas. Algo grande espera en la cima."
+      }
+    },
+    "xuankongsi": {
+      "falda": {
+        "name": "Escalera del abismo",
+        "hanzi": "梯",
+        "line": "Escalones clavados en la roca. Abajo, solo nubes."
+      },
+      "ladera": {
+        "name": "Pasarelas colgantes",
+        "hanzi": "栈",
+        "line": "Vigas que crujen y monjes que no ceden el paso."
+      },
+      "umbral": {
+        "name": "Campanario",
+        "hanzi": "钟",
+        "line": "Cada golpe de campana sacude el monasterio entero."
+      }
+    },
+    "wolongding": {
+      "falda": {
+        "name": "Paso nevado",
+        "hanzi": "雪",
+        "line": "La nieve borra las huellas de los que subieron antes."
+      },
+      "ladera": {
+        "name": "Glaciar",
+        "hanzi": "冰",
+        "line": "El hielo cruje bajo los pies y el aire ya cuesta."
+      },
+      "umbral": {
+        "name": "Umbral del dragón",
+        "hanzi": "息",
+        "line": "Entre las nubes se oye una respiración enorme."
+      }
+    }
+  },
   "stageIntros": {
     "qianyunshan": "Senderos de piedra entre nubes bajas. Acá empieza toda subida.",
     "xuankongsi": "Un monasterio clavado en la pared del abismo, sostenido por vigas y fe. Sus guardianes no dejan pasar a nadie sin probarlo.",

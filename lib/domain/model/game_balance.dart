@@ -119,7 +119,35 @@ class StageDef {
     this.enemyMods = const PicoDef(),
     this.altitude = (0, 1000),
     this.rule,
+    this.acts = const [],
   });
+
+  /// Los tramos de la etapa (falda, ladera, umbral): cada uno con sus
+  /// escenarios. Vacío: la etapa es un solo tramo.
+  final List<ActDef> acts;
+
+  /// El tramo en que cae el piso [depth] (0 si la etapa no tiene tramos).
+  int actAt(int depth) {
+    var a = 0;
+    for (var i = 0; i < acts.length; i++) {
+      if (acts[i].from <= depth) a = i;
+    }
+    return a;
+  }
+
+  /// Primer y último piso (inclusive) del tramo [act].
+  (int, int) actSpan(int act) {
+    if (acts.isEmpty) return (0, floors.length - 1);
+    final end = act + 1 < acts.length ? acts[act + 1].from - 1 : floors.length - 1;
+    return (acts[act].from, end);
+  }
+
+  /// Escenarios del tramo del piso [depth] (o los de la etapa).
+  List<String> scenesAt(int depth) {
+    if (acts.isEmpty) return scenes;
+    final s = acts[actAt(depth)].scenes;
+    return s.isEmpty ? scenes : s;
+  }
 
   /// La regla propia de la etapa (vale en todas sus peleas).
   final StageRuleDef? rule;
@@ -165,8 +193,39 @@ class StageDef {
         _ => (0, 1000),
       },
       rule: StageRuleDef.fromJson(j['rule']),
+      acts: [
+        for (final a in (j['acts'] as List?) ?? const [])
+          ActDef.fromJson(a as Map<String, dynamic>),
+      ],
     );
   }
+}
+
+/// Un tramo de la etapa: desde qué piso empieza y sus escenarios.
+class ActDef {
+  const ActDef({
+    required this.id,
+    required this.from,
+    this.scenes = const [],
+    this.enemyMods = const PicoDef(),
+  });
+
+  final String id;
+  final int from;
+  final List<String> scenes;
+
+  /// Lo que se endurecen los rivales en este tramo (sobre los de la etapa).
+  final PicoDef enemyMods;
+
+  factory ActDef.fromJson(Map<String, dynamic> j) => ActDef(
+    id: j['id'] as String,
+    from: j['from'] as int? ?? 0,
+    scenes: ((j['scenes'] as List?) ?? const []).cast<String>(),
+    enemyMods: switch (j['enemyMods']) {
+      final Map<String, dynamic> m => PicoDef.fromJson(m),
+      _ => const PicoDef(),
+    },
+  );
 }
 
 class MapNodeDef {

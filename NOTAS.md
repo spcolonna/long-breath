@@ -437,3 +437,12 @@ macOS no tiene `timeout`.
 - **Una bendición viaja:** en la fogata del cambio de etapa se elige cuál conservar (`CampPanel`, por defecto la última; `advanceStage(keep:)`); las demás se quedan. El simulador conserva la última.
 - Simulación Normal, sin árbol, 300 runs (antes → ahora): promedio 29/1/1 → 27/4/0; experto 60–65/16–17/4–5 → 67/21/8 (sin conservar: 67/21/6). Con umbrales 5/10: 64/21/8, casi igual; quedan 4/8. Sigue bajo la meta del experto (≤10%).
 - Tests: `room_trial_test` (lluvia, emboscada, emboscada solo en el bosque) y `dominion_test` (reto, explorar, conservar). 474 tests. Falta verlo en el teléfono (fogata con bendiciones, puertas 雨 y 伏).
+
+## Tres tramos por etapa (02/12) — salto §3.1
+- Cada etapa pasa de 13 a **18 salas** en tres tramos (`run.stages[].acts`: falda desde 0, ladera desde 6, umbral desde 12). Falda: 0–3, **guardián** (4), **fuente-campamento** (5). Ladera: 6–9 (desvío de élite en 8), guardián (10), fuente (11). Umbral: 12–15 (desvío en 13), fuente (16), **jefe** (17). Santuario sigue en la sala 3 de la etapa 1.
+- Cada tramo tiene sus escenarios (`acts[].scenes`, sin arte nuevo), sus rivales (los pools crecen por tramo) y su hora: falda de mañana, ladera al mediodía, umbral al atardecer (`timeOfDay(act:)`).
+- **Dureza por tramo** (`acts[].enemyMods`, se suma a la de la etapa; `CombatEngine.start(act:)`, `RunEngine.actOf`): etapa 1 ladera +8% Vida/+6% daño, umbral +16/+12; etapas 2 y 3 ladera +25/+20, umbral +45/+36.
+- Mapa: título «Bambusal · Sala 2 de 6» y, en la primera sala de la ladera y del umbral, cartel con sello, nombre y una línea (contenido `acts.<etapa>.<tramo>` en es/en). Lección de la montaña actualizada (18 salas, tres tramos).
+- Regla de descanso: si arriba espera una fuente fija, se fuerza pelea una sala antes (no más de 2 seguidas sin pelear).
+- Simulación Normal, sin árbol, 300 runs (antes → ahora): promedio 27/4/0 → 34/5/1; experto 67/21/8 → 68/24/9. Sin la dureza por tramo el juego quedaba fácil (experto 82/49/31): las fuentes extra y los premios pesan. Minutos de una victoria del experto: ~70 → ~93.
+- Pendiente: verlo en el teléfono (cartel de tramo, guardián temprano de la falda en la etapa 1). Los umbrales del dominio (4/8) quedaron igual; con etapas más largas se llega antes, evaluar un tercero.

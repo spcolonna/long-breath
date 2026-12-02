@@ -83,6 +83,10 @@ class ContentText {
       _get('challenges', c.name, field);
   String stage(String id) => _get('stages', id);
 
+  /// Tramo [act] de la etapa [stage] ([field]: `name`, `hanzi` o `line`).
+  String act(String stage, String act, String field) =>
+      _lookupIn(['acts', stage, act, field]) ?? act;
+
   /// Lo que se ve al llegar a una etapa.
   String stageIntro(String id) => _get('stageIntros', id);
 

@@ -139,6 +139,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 ## 3. La etapa como viaje
 
 ### 3.1 Tres actos por etapa
+> **Estado (02/12):** ✅ 18 salas en tres tramos (falda, ladera, umbral) con guardián y fuente al cerrar los dos primeros; escenarios, rivales, hora y dureza por tramo; cartel en el mapa. Ver `NOTAS.md`.
 - **Problema:** las 13 salas de una etapa son parejas; no hay sensación de avanzar dentro de ella.
 - **Propuesta:** etapas de ~18–20 salas en tres actos (falda, ladera, umbral). Cada acto tiene su fondo, sus rivales y un cierre: guardián de acto → campamento → acto siguiente. El jefe cierra el tercero.
 - **Cómo:** `run.stages` y `run.path` en `game_balance.json`, `path_gen.dart`, `stage_clear_screen.dart` (versión corta para el cierre de acto).

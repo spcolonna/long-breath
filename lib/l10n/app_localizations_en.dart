@@ -1583,7 +1583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lesClimbSlide1 =>
-      'Each stage is a trail of 13 rooms up the mountain. After each room you choose between two or three doors, and each fight shows what reward lies on the other side. The altitude bar shows how far you\'ve climbed and where the guardian, the fountain and the boss await.';
+      'Each stage is a trail of 18 rooms up the mountain, in three stretches: foot, slope and threshold. After each room you choose between two or three doors, and each fight shows what reward lies on the other side. The altitude bar shows how far you\'ve climbed and where the guardians, the fountains and the boss await.';
 
   @override
   String get lesClimbSlide2Title => 'The doors';
@@ -4170,4 +4170,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get campKeepHint =>
       'The others stay in this place. Choose which one you take to the next stage.';
+
+  @override
+  String actTitle(String act, int n, int total) {
+    return '$act · Room $n of $total';
+  }
+
+  @override
+  String actLabel(int n) {
+    return 'Stretch $n';
+  }
 }

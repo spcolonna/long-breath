@@ -210,14 +210,21 @@ class RunEngine {
         rules: b.path,
       ),
       r.rng,
-      scenes: st.scenes,
+      scenes: st.scenesAt(depth),
       lights: st.lights,
       packable: packable,
     );
     r = r.copyWith(rng: rng);
     final (paid, r2) = _assignRewards(r, doors, parent);
     final lit = [
-      for (final d in paid) d.withLight(timeOfDay(d.light, depth, st.floors.length)),
+      for (final d in paid) d.withLight(
+          timeOfDay(
+            d.light,
+            depth,
+            st.floors.length,
+            act: st.acts.length == 3 ? st.actAt(depth) : null,
+          ),
+        ),
     ];
     final rewarded = _assignTolls(
       r2,
@@ -242,9 +249,11 @@ class RunEngine {
   /// La luz de una puerta según la altura de la etapa: de mañana al pie
   /// (sin ocaso), el atardecer dorado cerca del jefe (sin alba). La niebla
   /// puede estar a cualquier hora; nunca es de noche.
-  static String? timeOfDay(String? light, int depth, int depths) {
+  /// Con tres tramos, la hora va con el tramo: falda de mañana, ladera al
+  /// mediodía, umbral al atardecer.
+  static String? timeOfDay(String? light, int depth, int depths, {int? act}) {
     if (light == null || depths <= 1) return light;
-    final f = depth / (depths - 1);
+    final f = act != null ? act / 2 : depth / (depths - 1);
     if (f < 0.4 && light == 'ocaso') return 'alba';
     if (f >= 0.7 && light == 'alba') return 'ocaso';
     return light;
@@ -892,6 +901,12 @@ class RunEngine {
       : r.node(r.currentNode!).foes;
 
   /// La sala del combate actual (null en duelos y en el sueño).
+  /// Tramo de la etapa en que se pelea ahora (0 fuera del sendero).
+  int actOf(RunState r) {
+    final n = fightNodeOf(r);
+    return n == null || n.depth < 0 ? 0 : stageOf(r).actAt(n.depth);
+  }
+
   MapNodeDef? fightNodeOf(RunState r) =>
       r.dreamFight || r.duel != null || r.currentNode == null
       ? null
