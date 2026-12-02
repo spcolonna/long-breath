@@ -290,7 +290,11 @@ class RunEngine {
       NodeType.combat when !common(d) => DoorSign.banner,
       NodeType.combat => roll(100) < 65 ? DoorSign.tracks : DoorSign.voices,
       NodeType.event => roll(2) == 0 ? DoorSign.voices : DoorSign.smoke,
-      NodeType.merchant => roll(2) == 0 ? DoorSign.smoke : DoorSign.bells,
+      // Quien ya conoce a Tío Bao reconoce su campanilla.
+      NodeType.merchant =>
+        roll(2) == 0 && !r.threads.contains('${threadBao}_1')
+            ? DoorSign.smoke
+            : DoorSign.bells,
       _ => null,
     };
     var out = [
@@ -815,6 +819,40 @@ class RunEngine {
     );
   }
 
+  /// El estado al pisar [n], antes de tirar lo de arriba.
+  RunState _stepInto(RunState r, MapNodeDef n) => r.copyWith(
+    jade: r.jade - (n.toll == PathToll.jade ? n.tollCost : 0),
+    keys: r.keys - (n.toll == PathToll.key ? n.tollCost : 0),
+    currentNode: n.id,
+    visited: [...r.visited, n.id],
+    phase: switch (n.type) {
+      NodeType.combat => RunPhase.combat,
+      NodeType.fountain => RunPhase.fountain,
+      NodeType.shrine => RunPhase.shrine,
+      NodeType.event => RunPhase.event,
+      NodeType.merchant => RunPhase.merchant,
+      NodeType.master => RunPhase.master,
+    },
+  );
+
+  /// Si entrar a [n] tira las puertas de la fila de arriba.
+  bool _opensAbove(RunState r, MapNodeDef n) =>
+      n.next.isEmpty &&
+      n.depth >= 0 &&
+      !_isBossRoom(n) &&
+      n.depth + 1 < stageOf(r).floors.length;
+
+  /// Lo que espera detrás de la puerta [id]: las puertas de la fila de
+  /// arriba, tal como van a salir al entrar (mismo estado, mismo
+  /// generador), para verlas de lejos. Vacío si arriba no hay fila.
+  List<MapNodeDef> beyond(RunState r, String id) {
+    final n = r.node(id);
+    if (n.next.isNotEmpty) return [for (final x in n.next) r.node(x)];
+    if (!_opensAbove(r, n)) return const [];
+    final opened = _openDepth(_stepInto(r, n), n.depth + 1, parent: n);
+    return [for (final x in opened.node(id).next) opened.node(x)];
+  }
+
   RunState enter(RunState r, String nodeId) {
     if (!available(r).contains(nodeId)) {
       throw StateError('Nodo no disponible: $nodeId');
@@ -823,26 +861,10 @@ class RunEngine {
     if (!canPay(r, nodeId)) {
       throw StateError('Tramo sin pagar: $nodeId');
     }
-    var entered = r.copyWith(
-      jade: r.jade - (n.toll == PathToll.jade ? n.tollCost : 0),
-      keys: r.keys - (n.toll == PathToll.key ? n.tollCost : 0),
-      currentNode: nodeId,
-      visited: [...r.visited, nodeId],
-      phase: switch (n.type) {
-        NodeType.combat => RunPhase.combat,
-        NodeType.fountain => RunPhase.fountain,
-        NodeType.shrine => RunPhase.shrine,
-        NodeType.event => RunPhase.event,
-        NodeType.merchant => RunPhase.merchant,
-        NodeType.master => RunPhase.master,
-      },
-    );
+    var entered = _stepInto(r, n);
     // Las puertas de arriba se tiran al entrar: retirarse y reanudar
     // muestran las mismas.
-    if (n.next.isEmpty &&
-        n.depth >= 0 &&
-        !_isBossRoom(n) &&
-        n.depth + 1 < stageOf(r).floors.length) {
+    if (_opensAbove(r, n)) {
       entered = _openDepth(entered, n.depth + 1, parent: n);
       n = entered.node(nodeId);
     }

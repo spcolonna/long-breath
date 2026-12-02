@@ -333,4 +333,35 @@ void main() {
     SharedPreferences.setMockInitialValues({'long_breath.bestiary': '{roto'});
     expect(await ProgressStorage().bestiary(), isEmpty);
   });
+
+  test('el piso más alto por camino se guarda y una partida vieja lo arma', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = ProgressStorage();
+    Ascent at(int floor, Style? s) => Ascent(
+      n: 0, fell: true, floor: floor, floors: 54,
+      difficulty: Difficulty.normal, style: s,
+    );
+    // Sin la clave nueva, sale del registro.
+    await storage.recordAscent(at(7, Style.tiger));
+    SharedPreferences.setMockInitialValues({
+      'long_breath.ascents': (await SharedPreferences.getInstance())
+          .getStringList('long_breath.ascents')!,
+    });
+    expect(await storage.bestFloors(), {Style.tiger: 7});
+    await storage.recordAscent(at(12, Style.crane));
+    await storage.recordAscent(at(5, Style.tiger));
+    await storage.recordAscent(at(30, null));
+    expect(await storage.bestFloors(), {Style.tiger: 7, Style.crane: 12});
+    await storage.recordAscent(at(15, Style.tiger));
+    expect(await storage.bestFloors(), {Style.tiger: 15, Style.crane: 12});
+  });
+
+  test('Tío Bao se acuerda de la última carta que se le compró', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = ProgressStorage();
+    expect(await storage.baoLast(), isNull);
+    await storage.setBaoLast('palm');
+    await storage.setBaoLast('sweep');
+    expect(await storage.baoLast(), 'sweep');
+  });
 }

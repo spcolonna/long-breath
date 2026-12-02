@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/model/enums.dart';
 import '../../domain/model/game_balance.dart';
+import '../../domain/run/run_engine.dart';
 import '../../domain/run/run_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../audio/game_audio.dart';
@@ -256,6 +257,25 @@ class _PathViewState extends ConsumerState<_PathView>
   int _burst = 0;
   Offset _target = Offset.zero;
 
+  // Lo que se ve de lejos detrás de cada puerta (se calcula una vez por
+  // estado de la subida).
+  RunState? _farOf;
+  Map<String, List<DoorSign>> _far = const {};
+
+  Map<String, List<DoorSign>> _farSigns(
+    RunEngine engine,
+    RunState run,
+    List<MapNodeDef> doors,
+  ) {
+    if (identical(run, _farOf)) return _far;
+    final bao = baoKnown(run.threads);
+    _farOf = run;
+    return _far = {
+      for (final d in doors)
+        d.id: farSigns(engine.beyond(run, d.id), bao: bao),
+    };
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -328,6 +348,7 @@ class _PathViewState extends ConsumerState<_PathView>
       for (final n in run.map)
         if (widget.available.contains(n.id)) n,
     ];
+    final far = _farSigns(engine, run, doors);
     // La hora del día va con la altitud: mañana, mediodía, atardecer.
     final row = doors.isEmpty ? climbed : doors.first.depth;
     // Con tramos, la hora va con el tramo (falda, ladera, umbral).
@@ -483,6 +504,24 @@ class _PathViewState extends ConsumerState<_PathView>
                     ),
                   ),
                 ),
+              // Lo que se ve de lejos, sobre cada puerta.
+              for (var i = 0; i < doors.length; i++)
+                if (far[doors[i].id] case final signs? when signs.isNotEmpty)
+                  Positioned(
+                    left: doorCenter(i).dx - slot / 2,
+                    top: math.max(2, doorCenter(i).dy - 40 - 24),
+                    width: slot,
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: _going == null ? 1 : 0,
+                        duration: const Duration(milliseconds: 260),
+                        child: _FarSigns(
+                          key: ValueKey('far${doors[i].id}'),
+                          signs: signs,
+                        ),
+                      ),
+                    ),
+                  ),
               for (var i = 0; i < doors.length; i++)
                 Positioned(
                   left: doorCenter(i).dx - slot / 2,
@@ -546,6 +585,7 @@ class _PathViewState extends ConsumerState<_PathView>
                       isOptionalElite(run.node(_picked!), run.map, data),
                   payable:
                       _picked == null || engine.canPay(run, _picked!),
+                  far: _picked == null ? const [] : far[_picked!] ?? const [],
                   onGo: () => _go(run.node(_picked!)),
                 ),
               ),
@@ -910,6 +950,7 @@ class _PickCard extends ConsumerWidget {
     required this.optional,
     required this.payable,
     required this.onGo,
+    this.far = const [],
   });
 
   final MapNodeDef? node;
@@ -917,6 +958,9 @@ class _PickCard extends ConsumerWidget {
   final bool optional;
   final bool payable;
   final VoidCallback onGo;
+
+  /// Lo que se ve de lejos detrás de la puerta.
+  final List<DoorSign> far;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -943,14 +987,15 @@ class _PickCard extends ConsumerWidget {
     } else {
       final data = ref.watch(dataProvider);
       final look = nodeLook(n, data);
-      final label = nodeLabel(n, t, ref.watch(textProvider).path);
       final runNow = ref.watch(runControllerProvider);
+      final bao = baoKnown(runNow?.threads);
+      final label = nodeLabel(n, t, ref.watch(textProvider).path, bao: bao);
       final stageNow = runNow?.stage ?? 0;
       final memorial = runNow?.memorial;
       final rank = n.type == NodeType.combat ? data.enemy(n.enemy!).rank : null;
       final sign = n.sign;
       final hint = sign != null
-          ? signHint(sign, t)
+          ? signHint(sign, t, bao: bao)
           : switch (n.type) {
         NodeType.combat => switch (rank!) {
           EnemyRank.common => t.nodeHintCommon,
@@ -1039,6 +1084,26 @@ class _PickCard extends ConsumerWidget {
                           color: payable
                               ? tollColor(n.toll)
                               : Palette.lacquer,
+                        ),
+                      ),
+                    ),
+                  if (far.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        t.mapBeyond(
+                          [
+                            for (final f in far)
+                              f == DoorSign.bells && bao
+                                  ? t.baoStall
+                                  : signName(f, t),
+                          ].join(' · '),
+                        ),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                          color: Palette.gold,
                         ),
                       ),
                     ),
@@ -1228,6 +1293,63 @@ class _ActBanner extends StatelessWidget {
         child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: child),
       ),
       child: card,
+    );
+  }
+}
+
+/// Sobre una puerta, lo que asoma más arriba: sellos chicos y algo
+/// borrosos, como vistos a lo lejos.
+class _FarSigns extends ConsumerWidget {
+  const _FarSigns({super.key, required this.signs});
+
+  final List<DoorSign> signs;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(dataProvider);
+    final row = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.keyboard_arrow_up_rounded, size: 14, color: Palette.textDim),
+        for (final s in signs)
+          Builder(
+            builder: (_) {
+              final look = nodeLook(
+                MapNodeDef(id: 'f0a', type: NodeType.event, next: const [], sign: s),
+                data,
+              );
+              return Container(
+                width: 22,
+                height: 22,
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Palette.surface.withValues(alpha: 0.85),
+                  border: Border.all(color: look.color, width: 1.5),
+                ),
+                child: Text(
+                  look.hanzi,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1,
+                    fontFamily: Fonts.display,
+                    fontWeight: FontWeight.w700,
+                    color: look.color,
+                  ),
+                ),
+              );
+            },
+          ),
+      ],
+    );
+    if (calm(context)) return row;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 0.9),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOut,
+      builder: (_, v, child) => Opacity(opacity: v, child: child),
+      child: row,
     );
   }
 }

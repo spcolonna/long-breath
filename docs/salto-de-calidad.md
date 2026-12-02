@@ -147,7 +147,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 - **Cómo medir:** minutos por etapa (meta 20–25) y repetición de rivales por subida.
 
 ### 3.2 Dominio de la etapa
-> **Estado (01/12):** ✅ barra por etapa (pelea ganada +1, élite +2), umbrales 4 y 8, 3 bendiciones a elegir de 5 por lugar, duran la etapa. Retos y exploración suman y se conserva una al cambiar de etapa (02/12). Ver `NOTAS.md`.
+> **Estado (01/12):** ✅ barra por etapa (pelea ganada +1, élite +2), umbrales 4, 8 y 11 (el tercero desde el 02/12), 3 bendiciones a elegir de 5 por lugar, duran la etapa. Retos y exploración suman y se conserva una al cambiar de etapa (02/12). Ver `NOTAS.md`.
 - **Problema:** se crece entre subidas, pero poco dentro de una etapa.
 - **Propuesta:** una barra por etapa que se llena peleando, cumpliendo retos y explorando. En cada umbral se elige una **bendición del lugar** (del bosque, del monasterio, de la cumbre) que dura esa etapa. Al pasar de etapa se conserva una sola.
 - **Cómo:** estado en `run_engine.dart`; la barra vive junto a la de altitud en `map_screen.dart`.
@@ -180,7 +180,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 - **Cómo:** `map_screen.dart` (844 líneas) se rehace sobre un `CustomPainter` con scroll; `path_gen.dart` expone más filas; `CloudDrift` y `KenBurns` se reutilizan.
 - **Arte:** 3 ilustraciones largas (una por etapa) y ~6 hitos chicos.
 - **Cómo medir:** visual, y que la elección de ruta cambie según lo que se ve dos filas adelante.
-- **Estado (26/11):** hechos la hora del día con la altitud (luz de las puertas y dorado del atardecer en el mapa), la tablilla del caído anterior con revancha (+jade) y los atajos de Shuang (rivales cansados), sin arte nuevo. Falta: sendero ilustrado con 2–3 filas a la vista, el puesto de Bao, salas visibles de lejos y clima (lluvia).
+- **Estado (26/11):** hechos la hora del día con la altitud (luz de las puertas y dorado del atardecer en el mapa), la tablilla del caído anterior con revancha (+jade) y los atajos de Shuang (rivales cansados), sin arte nuevo. Hechos (02/12): salas visibles de lejos (élite, cofre sellado y puesto de Bao, una fila detrás de cada puerta, exactas) y el puesto de Bao (campanilla reconocible, se acuerda de tu última compra). Falta: sendero ilustrado con 2–3 filas a la vista (arte).
 
 ---
 

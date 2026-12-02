@@ -4190,4 +4190,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String actLabel(int n) {
     return 'Tramo $n';
   }
+
+  @override
+  String pathRecord(int floor) {
+    return 'récord: piso $floor';
+  }
+
+  @override
+  String get baoStall => 'Puesto de Tío Bao';
+
+  @override
+  String get baoStallHint =>
+      'Se oye la campanilla de Tío Bao: su puesto está abierto.';
+
+  @override
+  String mapBeyond(String what) {
+    return 'Más allá: $what.';
+  }
+
+  @override
+  String baoRemembers(String card) {
+    return '«¿Te sirvió $card? Me acuerdo de lo que llevás.»';
+  }
 }

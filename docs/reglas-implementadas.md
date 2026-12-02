@@ -111,6 +111,7 @@ Si llega a 0, el próximo turno empieza con −2 de Aliento (mínimo 0) y la Est
 
 ## Tramos con costo y pistas (27/11)
 - **Las puertas no dicen qué son.** Cada puerta muestra una pista del mundo (`DoorSign`) y el tramo para llegar (`PathToll`). Pistas: huellas 迹 (pelea común, 65%) o voces 声 (pelea 35%, evento 50%); humo 烟 (evento 50%, mercader 50%); campanilla 铃 (mercader); estandarte 旗 (élite de la cuesta); puerta sellada 锁 (cofre). Con pista no se ve el premio, el grupo, la condición ni el reto (sí las marcas de la memoria 仇 霜); se ven al entrar.
+- **Ver de lejos (02/12):** sobre cada puerta asoma lo que hay en la fila de arriba detrás de ella: estandarte 旗 (élite), puerta sellada 锁 (cofre) y, si ya se conoce a Tío Bao, su campanilla 铃. Es exacto: se calcula igual que al entrar (`RunEngine.beyond`). Quien conoce a Bao ve siempre la campanilla en su puesto (nunca humo), y Bao recuerda la última carta que se le compró.
 - **Puntos fijos** (pisos de una sola puerta: santuario, guardián, fuente, jefe; y el maestro): se ven tal cual, sin pista ni tramo.
 - **Tramos** (`run.tolls` en `game_balance.json`):
   - Sendero llano: gratis. Pelea común, evento o mercader.
@@ -149,7 +150,7 @@ Si llega a 0, el próximo turno empieza con −2 de Aliento (mínimo 0) y la Est
 - No deja aliento, loto, jade, maestría ni Picos. Guarda jugados, cumbres y piso más alto por camino, y la racha de días seguidos.
 
 ## Dominio de la etapa (01/12)
-- Cada etapa tiene una barra de dominio: cada pelea ganada suma 1 y el élite, 2 (huir o el jefe, nada); cumplir el reto de la sala suma 1 más y resolver un evento sin pelea (explorar), 1. Al llegar a 4 y a 8, después del botín, se elige 1 de 3 **bendiciones** del lugar.
+- Cada etapa tiene una barra de dominio: cada pelea ganada suma 1 y el élite, 2 (huir o el jefe, nada); cumplir el reto de la sala suma 1 más y resolver un evento sin pelea (explorar), 1. Al llegar a 4, a 8 y a 11, después del botín, se elige 1 de 3 **bendiciones** del lugar.
 - Las bendiciones son talismanes de la etapa (`"rarity": "blessing"`, `"stage": N` en `talismans.json`): 5 por lugar, nunca salen como premio ni cuentan para los hitos de talismanes, y se pierden al subir a la etapa siguiente (el dominio vuelve a 0), salvo **una** que se elige llevar en la fogata del campamento (la que viene de antes no cuenta para los umbrales de la etapa nueva).
   - **Bosque:** Brote de Bambú (curar 3 al ganar), Caña Flexible (desvío daña 5), Sombra del Bosque (conservás 25% de la Guardia), Viento entre las Cañas (+1 Aliento el primer turno), Rocío de la Mañana (+4 Estructura).
   - **Monasterio:** Incienso (forma cura 6), Gong (rival −3 Estructura), Sutra Abierto (robar al quebrar), Quietud Zen (+1 Guardia al cambiar de postura), Cuenco de Limosna (+10 jade por pelea).

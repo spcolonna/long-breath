@@ -44,6 +44,7 @@ class _ShrineScreenState extends ConsumerState<ShrineScreen> {
     final picked = _picked;
     final stats = data.balance.statsOf(picked);
     final mastery = ref.watch(masteryProvider).value ?? const {};
+    final best = ref.watch(bestFloorsProvider).value ?? const {};
 
     return Scaffold(
       body: SceneBackdrop(
@@ -131,13 +132,16 @@ class _ShrineScreenState extends ConsumerState<ShrineScreen> {
                                   data.balance.styles[s]!.draw,
                                   data.balance.styles[s]!.retain,
                                 ),
-                                mastery: data.balance.mastery.isEmpty
-                                    ? null
-                                    : t.masteryShrine(
-                                        data.balance.mastery
-                                            .levelOf(mastery[s] ?? 0),
-                                        data.balance.mastery.maxLevel,
-                                      ),
+                                mastery: [
+                                  if (!data.balance.mastery.isEmpty)
+                                    t.masteryShrine(
+                                      data.balance.mastery
+                                          .levelOf(mastery[s] ?? 0),
+                                      data.balance.mastery.maxLevel,
+                                    ),
+                                  if ((best[s] ?? 0) > 0)
+                                    t.pathRecord(best[s]!),
+                                ].join(' · ').ifEmptyNull,
                                 color: styleColor(s),
                                 selected: s == picked,
                                 onTap: () {
@@ -369,4 +373,8 @@ class _PathTile extends StatelessWidget {
       ),
     );
   }
+}
+
+extension on String {
+  String? get ifEmptyNull => isEmpty ? null : this;
 }

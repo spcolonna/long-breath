@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/model/game_balance.dart';
+import '../../domain/run/run_state.dart';
 import '../../domain/run/threads.dart';
 import '../../l10n/app_localizations.dart';
 import '../audio/game_audio.dart';
@@ -80,6 +81,15 @@ class MerchantScreen extends ConsumerStatefulWidget {
 }
 
 class _MerchantScreenState extends ConsumerState<MerchantScreen> {
+  /// La última carta que se le compró a Tío Bao, si ya se lo conoce.
+  String? _baoLast(RunState run) {
+    if (!run.threads.contains('${threadBao}_1')) return null;
+    final last = ref.watch(baoLastProvider).value;
+    return last != null && ref.read(dataProvider).cards.containsKey(last)
+        ? last
+        : null;
+  }
+
   /// Lo que había en venta al entrar: lo comprado queda con su sello.
   List<String>? _cards;
   String? _talisman;
@@ -291,6 +301,20 @@ class _MerchantScreenState extends ConsumerState<MerchantScreen> {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
+                    // Tío Bao se acuerda de lo último que le compraste.
+                    if (_baoLast(run) case final last?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          t.baoRemembers(ref.watch(textProvider).card(last)),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontStyle: FontStyle.italic,
+                            color: Palette.jade,
+                          ),
+                        ),
+                      ),
                     // Aparece en el camino, no en un lugar del mapa.
                     if (run.currentNode == null ||
                         run.node(run.currentNode!).type != NodeType.merchant)

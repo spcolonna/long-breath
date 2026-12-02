@@ -3717,5 +3717,34 @@
         "type": "int"
       }
     }
+  },
+  "pathRecord": "récord: piso {floor}",
+  "@pathRecord": {
+    "description": "Piso más alto al que se llegó con un camino (en el santuario).",
+    "placeholders": {
+      "floor": {
+        "type": "int"
+      }
+    }
+  },
+  "baoStall": "Puesto de Tío Bao",
+  "baoStallHint": "Se oye la campanilla de Tío Bao: su puesto está abierto.",
+  "mapBeyond": "Más allá: {what}.",
+  "@mapBeyond": {
+    "description": "En la tarjeta de la puerta elegida: lo que se ve de lejos detrás de ella.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "baoRemembers": "«¿Te sirvió {card}? Me acuerdo de lo que llevás.»",
+  "@baoRemembers": {
+    "description": "Tío Bao recuerda la última carta que se le compró.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
   }
 }

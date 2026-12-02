@@ -6559,6 +6559,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tramo {n}'**
   String actLabel(int n);
+
+  /// Piso más alto al que se llegó con un camino (en el santuario).
+  ///
+  /// In es, this message translates to:
+  /// **'récord: piso {floor}'**
+  String pathRecord(int floor);
+
+  /// No description provided for @baoStall.
+  ///
+  /// In es, this message translates to:
+  /// **'Puesto de Tío Bao'**
+  String get baoStall;
+
+  /// No description provided for @baoStallHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se oye la campanilla de Tío Bao: su puesto está abierto.'**
+  String get baoStallHint;
+
+  /// En la tarjeta de la puerta elegida: lo que se ve de lejos detrás de ella.
+  ///
+  /// In es, this message translates to:
+  /// **'Más allá: {what}.'**
+  String mapBeyond(String what);
+
+  /// Tío Bao recuerda la última carta que se le compró.
+  ///
+  /// In es, this message translates to:
+  /// **'«¿Te sirvió {card}? Me acuerdo de lo que llevás.»'**
+  String baoRemembers(String card);
 }
 
 class _AppLocalizationsDelegate

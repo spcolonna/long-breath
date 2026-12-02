@@ -39,6 +39,8 @@ class ProgressStorage {
     'schoolJade',
     'mastery',
     'schoolStory',
+    'bestFloors',
+    'baoLast',
   ];
 
   String get _key => '${prefix}winsByDifficulty';
@@ -59,6 +61,8 @@ class ProgressStorage {
   String get _schoolJadeKey => '${prefix}schoolJade';
   String get _masteryKey => '${prefix}mastery';
   String get _schoolStoryKey => '${prefix}schoolStory';
+  String get _bestFloorsKey => '${prefix}bestFloors';
+  String get _baoLastKey => '${prefix}baoLast';
 
   /// Subidas que guarda el registro (las más viejas se borran).
   static const maxAscents = 50;
@@ -128,6 +132,51 @@ class ProgressStorage {
 }
 
 extension SchoolRecord on ProgressStorage {
+  /// El piso más alto al que se llegó con cada camino (caída o cumbre).
+  /// Una partida de antes lo arma con su registro.
+  Future<Map<Style, int>> bestFloors() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getStringList(_bestFloorsKey);
+    if (raw == null) {
+      final out = <Style, int>{};
+      for (final a in await ascents()) {
+        final s = a.style;
+        if (s != null && a.floor > (out[s] ?? 0)) out[s] = a.floor;
+      }
+      return out;
+    }
+    final out = <Style, int>{};
+    for (final e in raw) {
+      final parts = e.split(':');
+      final v = parts.length == 2 ? int.tryParse(parts[1]) : null;
+      if (v == null) continue;
+      try {
+        out[Style.parse(parts[0])] = v;
+      } on ArgumentError {
+        continue;
+      }
+    }
+    return out;
+  }
+
+  /// La última carta que se le compró a Tío Bao (él se acuerda).
+  Future<String?> baoLast() async =>
+      (await SharedPreferences.getInstance()).getString(_baoLastKey);
+
+  Future<void> setBaoLast(String cardId) async =>
+      (await SharedPreferences.getInstance()).setString(_baoLastKey, cardId);
+
+  Future<void> _markBestFloor(Ascent a) async {
+    final s = a.style;
+    if (s == null) return;
+    final best = await bestFloors();
+    if (a.floor > (best[s] ?? 0)) best[s] = a.floor;
+    await (await SharedPreferences.getInstance()).setStringList(
+      _bestFloorsKey,
+      [for (final e in best.entries) '${e.key.name}:${e.value}'],
+    );
+  }
+
   /// Número del discípulo que sube ahora. Cada subida terminada (se caiga o
   /// se llegue a la cumbre) suma uno: la escuela manda al siguiente. Quien
   /// ya había ganado antes del registro arranca después de esas victorias.
@@ -261,6 +310,7 @@ extension SchoolRecord on ProgressStorage {
     int schoolJade = 0,
   }) async {
     final prefs = await SharedPreferences.getInstance();
+    await _markBestFloor(a);
     final n = await discipleNumber();
     final got = await hitos(migrate: migrate);
     final had = await breath(migrate: migrate);

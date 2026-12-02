@@ -120,6 +120,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final c = ref.watch(cultivationProvider).value;
     final xp = ref.watch(masteryProvider).value ?? const {};
     final marks = ref.watch(picoMarksProvider).value ?? const {};
+    final best = ref.watch(bestFloorsProvider).value ?? const {};
     final balance = ref.watch(dataProvider).balance;
     final text = ref.watch(textProvider);
     final lore = ref.watch(loreProvider).value ?? const <String>{};
@@ -212,6 +213,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                               hanzi: balance.statsOf(s).hanzi,
                               color: styleColor(s),
                               on: lore.contains(endingOf(s)),
+                              // El piso más alto con ese camino.
+                              label: (best[s] ?? 0) > 0 ? '${best[s]}' : null,
                             ),
                         ],
                       ),

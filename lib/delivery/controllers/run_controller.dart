@@ -331,6 +331,7 @@ class RunController extends Notifier<RunState?> {
       ref
         ..invalidate(discipleProvider)
         ..invalidate(ascentsProvider)
+        ..invalidate(bestFloorsProvider)
         ..invalidate(loreProvider)
         ..invalidate(hitosProvider)
         ..invalidate(cultivationProvider)
@@ -389,7 +390,12 @@ class RunController extends Notifier<RunState?> {
   void resolveEvent(String optionId) =>
       _set(_engine.resolveEvent(state!, optionId), what: 'evento: elige $optionId');
 
-  void buyCard(String cardId) => _set(_engine.buyCard(state!, cardId), what: 'compra carta $cardId');
+  void buyCard(String cardId) {
+    _set(_engine.buyCard(state!, cardId), what: 'compra carta $cardId');
+    // Tío Bao se acuerda de lo último que le compraste (lo dice la próxima
+    // vez que pases por su puesto).
+    ref.read(progressStorageProvider).setBaoLast(cardId);
+  }
 
   void buyTalisman() => _set(_engine.buyTalisman(state!), what: 'compra talismán');
 
@@ -405,7 +411,10 @@ class RunController extends Notifier<RunState?> {
 
   void buyTea() => _set(_engine.buyTea(state!), what: 'compra té');
 
-  void leaveShop() => _set(_engine.leaveShop(state!), what: 'se va del mercader');
+  void leaveShop() {
+    _set(_engine.leaveShop(state!), what: 'se va del mercader');
+    ref.invalidate(baoLastProvider);
+  }
 
   void masterTeach(String formId) => _set(_engine.masterTeach(state!, formId), what: 'maestro enseña $formId');
 

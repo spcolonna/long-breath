@@ -7,7 +7,9 @@ import '../../../domain/model/enums.dart';
 import '../../../domain/model/game_balance.dart';
 import '../../../domain/model/game_data.dart';
 import '../../../domain/model/room.dart';
+import '../../../domain/run/threads.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../controllers/run_controller.dart';
 import '../../providers.dart';
 import '../../theme.dart';
 import '../../widgets/trial_widgets.dart';
@@ -49,6 +51,18 @@ const sealCenter = Offset(62, 38);
   NodeType.master => (hanzi: '师', color: Palette.structure, size: 60.0),
 };
 
+/// Si ya se conoce a Tío Bao: su campanilla se reconoce de lejos.
+bool baoKnown(Set<String>? threads) =>
+    threads?.contains('${threadBao}_1') ?? false;
+
+/// Lo que se ve de lejos entre las puertas de arriba ([beyond]): el
+/// estandarte del élite, la puerta sellada del cofre y, si ya se lo
+/// conoce, el puesto de Tío Bao.
+List<DoorSign> farSigns(List<MapNodeDef> beyond, {required bool bao}) => [
+  for (final s in [DoorSign.banner, DoorSign.seal, if (bao) DoorSign.bells])
+    if (beyond.any((n) => n.sign == s)) s,
+];
+
 /// Élite que se puede esquivar: comparte piso con otro lugar (el élite de
 /// arriba de la etapa no deja elegir).
 bool isOptionalElite(MapNodeDef n, List<MapNodeDef> map, GameData data) {
@@ -64,23 +78,35 @@ bool isOptionalElite(MapNodeDef n, List<MapNodeDef> map, GameData data) {
 String nodeLabel(
   MapNodeDef n,
   AppLocalizations t,
-  String Function(String scene, String light) path,
-) => switch (n.sign) {
+  String Function(String scene, String light) path, {
+  bool bao = false,
+}) => switch (n.sign) {
+  DoorSign.tracks => t.signTracks,
+  DoorSign.voices => t.signVoices,
+  DoorSign.smoke => t.signSmoke,
+  DoorSign.bells => bao ? t.baoStall : t.signBells,
+  DoorSign.banner => t.signBanner,
+  DoorSign.seal => t.signSeal,
+  null => _typeLabel(n, t, path),
+};
+
+/// El nombre de una pista.
+String signName(DoorSign s, AppLocalizations t) => switch (s) {
   DoorSign.tracks => t.signTracks,
   DoorSign.voices => t.signVoices,
   DoorSign.smoke => t.signSmoke,
   DoorSign.bells => t.signBells,
   DoorSign.banner => t.signBanner,
   DoorSign.seal => t.signSeal,
-  null => _typeLabel(n, t, path),
 };
 
 /// Lo que se intuye de la pista, en una línea.
-String signHint(DoorSign s, AppLocalizations t) => switch (s) {
+String signHint(DoorSign s, AppLocalizations t, {bool bao = false}) =>
+    switch (s) {
   DoorSign.tracks => t.signTracksHint,
   DoorSign.voices => t.signVoicesHint,
   DoorSign.smoke => t.signSmokeHint,
-  DoorSign.bells => t.signBellsHint,
+  DoorSign.bells => bao ? t.baoStallHint : t.signBellsHint,
   DoorSign.banner => t.signBannerHint,
   DoorSign.seal => t.signSealHint,
 };
@@ -183,7 +209,12 @@ class _MapNodeState extends ConsumerState<MapNode>
     final data = ref.watch(dataProvider);
     final text = ref.watch(textProvider);
     final look = nodeLook(widget.node, data);
-    final label = nodeLabel(widget.node, t, text.path);
+    final label = nodeLabel(
+      widget.node,
+      t,
+      text.path,
+      bao: baoKnown(ref.watch(runControllerProvider)?.threads),
+    );
     final available = widget.available;
     // Con pista, la sala se ve al llegar (la marca de la memoria, sí).
     final hidden = widget.node.sign != null;

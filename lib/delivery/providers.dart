@@ -180,6 +180,16 @@ final picoMarksProvider = FutureProvider<Map<Style, int>>(
   (ref) => ref.watch(progressStorageProvider).picoMarks(),
 );
 
+/// El piso más alto al que se llegó con cada camino.
+final bestFloorsProvider = FutureProvider<Map<Style, int>>(
+  (ref) => ref.watch(progressStorageProvider).bestFloors(),
+);
+
+/// La última carta que se le compró a Tío Bao.
+final baoLastProvider = FutureProvider<String?>(
+  (ref) => ref.watch(progressStorageProvider).baoLast(),
+);
+
 /// Número del discípulo que sube ahora.
 final discipleProvider = FutureProvider<int>(
   (ref) => ref.watch(progressStorageProvider).discipleNumber(),

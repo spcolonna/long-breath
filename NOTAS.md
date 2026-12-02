@@ -453,3 +453,10 @@ macOS no tiene `timeout`.
 - Escena `StoryScene` (`lib/delivery/widgets/story_scene.dart`): velo de papel, retrato con sello, quién habla · lugar y el texto; se toca para seguir (ignora toques los primeros 450 ms). Una vez por subida (`RunState.story`, `<etapa>:<momento>`); la primera vez en la partida el texto entero y después una versión corta (`CinematicGate`, `story_<etapa>_<momento>`).
 - Texto en contenido `stageStory.<etapa>.{who, open|ladera|umbral|close.{text, again}}` (es/en). Sin arte nuevo.
 - Pendiente: verlo en el teléfono (que el retrato y el texto entren en pantallas chicas).
+
+## Cosas cortas sin arte (02/12)
+- **Tercer umbral del dominio:** `dominion.thresholds` 4/8 → **4/8/11** (tercera bendición de las 5 del lugar). Medido con el bot del test (gana todo, 60 semillas): el dominio al cerrar la etapa queda entre 11 y 16, así que la tercera llega cerca del umbral/jefe. Con 12 algunas subidas no llegaban.
+- **Ver de lejos (§4):** `RunEngine.beyond(r, id)` calcula las puertas de la fila de arriba de cada puerta igual que `enter` (mismo estado, mismo generador): lo que se muestra es exactamente lo que sale (`test/domain/far_sight_test.dart` lo compara en 20 subidas). Sobre cada puerta, sellos chicos de lo que asoma: 旗 estandarte (élite), 锁 puerta sellada (cofre con llave) y 铃 el puesto de Bao si ya se lo conoce; en la tarjeta de la puerta elegida, «Más allá: …». Solo una fila más (la segunda depende de cómo salga la sala).
+- **Puesto de Tío Bao:** quien ya conoce a Bao (`bao_1`) oye siempre su campanilla (铃, «Puesto de Tío Bao») en vez de humo; se reconoce de lejos. Bao se acuerda de la última carta que le compraste (`ProgressStorage.baoLast`, por partida) y lo dice bajo su nombre.
+- **Récord por camino:** `ProgressStorage.bestFloors` (clave `bestFloors`, por partida; una partida vieja lo arma con su registro). Se ve en el santuario («Maestría 2/10 · récord: piso 14») y como número en las fichas de camino de Cumbres en Progreso.
+- 482 tests. Pendiente: verlo en el teléfono (que los sellos de lejos no choquen con la puerta del medio ni con la barra de arriba).

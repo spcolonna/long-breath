@@ -1111,5 +1111,10 @@
   "campKeepTitle": "One blessing travels with you",
   "campKeepHint": "The others stay in this place. Choose which one you take to the next stage.",
   "actTitle": "{act} · Room {n} of {total}",
-  "actLabel": "Stretch {n}"
+  "actLabel": "Stretch {n}",
+  "pathRecord": "best: floor {floor}",
+  "baoStall": "Uncle Bao's stall",
+  "baoStallHint": "Uncle Bao's little bell rings: his stall is open.",
+  "mapBeyond": "Further on: {what}.",
+  "baoRemembers": "“Did {card} serve you well? I remember what you carry.”"
 }
