@@ -1233,6 +1233,8 @@ class DominionDef {
     this.win = 1,
     this.elite = 2,
     this.choices = 3,
+    this.challenge = 1,
+    this.explore = 1,
   });
 
   static const none = DominionDef();
@@ -1241,6 +1243,12 @@ class DominionDef {
   final int win;
   final int elite;
   final int choices;
+
+  /// Extra por cumplir el reto de la sala.
+  final int challenge;
+
+  /// Por resolver un evento sin pelea (explorar).
+  final int explore;
 
   /// El umbral siguiente a [points] (null = ya se alcanzaron todos).
   int? next(int points) {
@@ -1260,5 +1268,7 @@ class DominionDef {
           win: j['win'] as int? ?? 1,
           elite: j['elite'] as int? ?? 2,
           choices: j['choices'] as int? ?? 3,
+          challenge: j['challenge'] as int? ?? 1,
+          explore: j['explore'] as int? ?? 1,
         );
 }

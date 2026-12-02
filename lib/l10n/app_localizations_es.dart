@@ -4173,4 +4173,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String momentStrike(int n) {
     return 'Te golpea por $n';
   }
+
+  @override
+  String get campKeepTitle => 'Una bendición viaja con vos';
+
+  @override
+  String get campKeepHint =>
+      'Las demás se quedan en este lugar. Elegí cuál te llevás a la etapa siguiente.';
 }

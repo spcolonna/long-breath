@@ -1946,6 +1946,16 @@
       "name": "Bell",
       "hanzi": "钟",
       "text": "Every 3 turns it tolls and hits everyone. Your Guard covers you."
+    },
+    "rain": {
+      "name": "Rain",
+      "hanzi": "雨",
+      "text": "Guard from your cards is 25% weaker, but half of it carries into the next turn."
+    },
+    "ambush": {
+      "name": "Ambush",
+      "hanzi": "伏",
+      "text": "Foes leap out of the bamboo without their cover, but you can't see their first strike coming."
     }
   },
   "challenges": {

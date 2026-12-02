@@ -52,6 +52,9 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
   String? _campLore;
   String? _vow;
 
+  /// La bendición que viaja a la etapa siguiente.
+  String? _keep;
+
   @override
   void initState() {
     super.initState();
@@ -104,7 +107,7 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
     _leaving = true;
     Haptics.heavyImpact();
     ref.read(audioProvider).play(Sfx.uiButton);
-    ref.read(runControllerProvider.notifier).advanceStage(_picked, _vow);
+    ref.read(runControllerProvider.notifier).advanceStage(_picked, _vow, _keep);
     context.go('/map');
   }
 
@@ -115,7 +118,9 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
     ref.read(audioProvider).play(Sfx.shrineOath);
     final have = ref.read(loreProvider).value ?? const <String>{};
     final lore = campLore(stage, have);
+    final held = _blessings();
     setState(() {
+      _keep = held.isEmpty ? null : held.last;
       _camping = true;
       _campLore = lore;
     });
@@ -123,6 +128,22 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
       await ref.read(progressStorageProvider).unlockLore(lore);
       ref.invalidate(loreProvider);
     }
+  }
+
+  List<String> _blessings() {
+    final run = ref.read(runControllerProvider);
+    final data = ref.read(dataProvider);
+    return [
+      for (final t in run?.talismans ?? const <String>[])
+        if (data.talisman(t).blessing) t,
+    ];
+  }
+
+  void _keepBlessing(String id) {
+    if (_keep == id) return;
+    Haptics.selectionClick();
+    ref.read(audioProvider).play(Sfx.uiButton);
+    setState(() => _keep = id);
   }
 
   void _pickVow(String? id) {
@@ -205,6 +226,9 @@ class _StageClearScreenState extends ConsumerState<StageClearScreen>
                                 vows: run.vowOptions,
                                 picked: _vow,
                                 onPick: _pickVow,
+                                blessings: _blessings(),
+                                kept: _keep,
+                                onKeep: _keepBlessing,
                               )
                             : _choosing
                             ? _AwakeningPanel(

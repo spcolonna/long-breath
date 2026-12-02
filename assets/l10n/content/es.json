@@ -1946,6 +1946,16 @@
       "name": "Campana",
       "hanzi": "钟",
       "text": "Cada 3 turnos repica y golpea a todos. Tu Guardia te cubre."
+    },
+    "rain": {
+      "name": "Lluvia",
+      "hanzi": "雨",
+      "text": "La Guardia de tus cartas rinde 25% menos, pero la mitad pasa al turno siguiente."
+    },
+    "ambush": {
+      "name": "Emboscada",
+      "hanzi": "伏",
+      "text": "Los rivales saltan del bambú sin su cobertura, pero su primer golpe no se ve venir."
     }
   },
   "challenges": {

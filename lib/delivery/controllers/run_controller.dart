@@ -342,8 +342,8 @@ class RunController extends Notifier<RunState?> {
   }
 
   /// Subir a la etapa siguiente después de vencer a su jefe.
-  void advanceStage([String? awakening, String? vow]) => _set(
-    _engine.advanceStage(state!, awakening: awakening, vow: vow),
+  void advanceStage([String? awakening, String? vow, String? keep]) => _set(
+    _engine.advanceStage(state!, awakening: awakening, vow: vow, keep: keep),
     what: 'sube de etapa${awakening == null ? '' : ' con $awakening'}'
         '${vow == null ? '' : ', voto $vow'}',
   );

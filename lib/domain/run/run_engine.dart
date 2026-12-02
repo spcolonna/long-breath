@@ -429,6 +429,9 @@ class RunEngine {
   ) {
     final def = data.balance.rooms;
     if (depth < def.fromDepth) return doors;
+    final stages = data.balance.stages;
+    final bamboo = r.stage < stages.length &&
+        stages[r.stage].rule?.kind == StageRule.bamboo;
     var rng = Rng.seeded(r.rng.state ^ 0x5A1A + depth * 7919);
     int roll(int max) {
       final (v, next) = rng.nextInt(max);
@@ -452,6 +455,10 @@ class RunEngine {
                 if (d.waves.isNotEmpty) RoomRule.bridge,
                 // La niebla solo en los caminos con niebla.
                 if (d.light == 'niebla') ...[RoomRule.fog, RoomRule.fog],
+                RoomRule.rain,
+                // En el bosque, el bambú esconde emboscadas.
+                if (bamboo)
+                  for (var i = 0; i < def.ambushWeight; i++) RoomRule.ambush,
               ];
               rule = options[roll(options.length)];
             }
@@ -585,8 +592,15 @@ class RunEngine {
   // -------------------------------------------------------------- dominio
 
   /// Bendiciones que ya se eligieron en esta etapa.
-  int blessingsTaken(RunState r) =>
-      r.talismans.where((t) => data.talisman(t).blessing).length;
+  int blessingsTaken(RunState r) => r.talismans.where((t) {
+        final d = data.talisman(t);
+        return d.blessing && d.stage == r.stage;
+      }).length;
+
+  /// Bendiciones que se tienen (de esta etapa o la que viene de antes): al
+  /// pasar de etapa se conserva una sola.
+  List<String> blessingsHeld(RunState r) =>
+      [for (final t in r.talismans) if (data.talisman(t).blessing) t];
 
   /// Bendiciones de la etapa actual que todavía no se tienen.
   List<String> missingBlessings(RunState r) => [
@@ -673,7 +687,12 @@ class RunEngine {
   /// Si el camino ofreció despertares, hay que elegir uno ([awakening]).
   /// El campamento puede dejar un [vow] (opcional) que rige la etapa nueva;
   /// el voto anterior, si había, se cumple y se quita.
-  RunState advanceStage(RunState r, {String? awakening, String? vow}) {
+  RunState advanceStage(
+    RunState r, {
+    String? awakening,
+    String? vow,
+    String? keep,
+  }) {
     if (r.phase != RunPhase.stageClear) throw StateError('No hay etapa vencida');
     if (awakening != null
         ? !r.awakeningOptions.contains(awakening)
@@ -683,10 +702,14 @@ class RunEngine {
     if (vow != null && !r.vowOptions.contains(vow)) {
       throw StateError('Voto no ofrecido: $vow');
     }
+    if (keep != null && !blessingsHeld(r).contains(keep)) {
+      throw StateError('Bendición que no se tiene: $keep');
+    }
     if (r.vow != null) r = removeTalisman(r, r.vow!);
-    // Las bendiciones son del lugar: se quedan en la etapa vencida.
+    // Las bendiciones son del lugar: se quedan en la etapa vencida, salvo
+    // la que se elige llevar.
     for (final t in [...r.talismans]) {
-      if (data.talisman(t).blessing) r = removeTalisman(r, t);
+      if (t != keep && data.talisman(t).blessing) r = removeTalisman(r, t);
     }
     if (vow != null) r = addTalisman(r, vow);
     final next = r.copyWith(
@@ -989,7 +1012,8 @@ class RunEngine {
               ? 0
               : elite
               ? b.dominion.elite
-              : b.dominion.win),
+              : b.dominion.win) +
+          (!fled && challengeMet ? b.dominion.challenge : 0),
       stageJade: r.stageJade + math.max(0, r.jadeGained),
       stageLotus: r.stageLotus + gained,
     );
@@ -1667,7 +1691,13 @@ class RunEngine {
     }
     // El duelo de la opción; o el del resultado (escabullirse y que te vean).
     final duel = success == false ? outcome.duel : option.duel ?? outcome.duel;
-    return next.copyWith(
+    // Explorar también hace tuyo el lugar (el duelo suma al ganarlo).
+    if (duel == null) {
+      next = next.copyWith(
+        dominion: next.dominion + data.balance.dominion.explore,
+      );
+    }
+    final done = next.copyWith(
       phase: duel != null
           ? RunPhase.combat
           : offer != null
@@ -1693,6 +1723,7 @@ class RunEngine {
         mark: outcome.mark,
       ),
     );
+    return done.phase == RunPhase.map ? _toMap(done) : done;
   }
 
   /// Mejora una carta al azar de las que se pueden mejorar.

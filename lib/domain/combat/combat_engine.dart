@@ -210,7 +210,8 @@ class CombatEngine {
         : null;
     final bamboo = sr?.kind == StageRule.bamboo;
     final cover = bamboo ? sr!.value : 0;
-    final enemyCover = bamboo ? sr!.enemy : 0;
+    // Emboscada: los rivales saltan de las cañas sin su cobertura.
+    final enemyCover = bamboo && room != RoomRule.ambush ? sr!.enemy : 0;
     final stageAir = sr?.kind == StageRule.thinAir ? sr!.value : 0;
     // Campanas de los Picos: élites y jefes pelean con la de las salas; en
     // el monasterio, todas las peleas sin otra condición.
@@ -360,6 +361,8 @@ class CombatEngine {
               bellEvery: b.rooms.bellEvery,
               bellDamage: b.rooms.bellDamageAt(stage),
               windDiscount: b.rooms.windDiscount,
+              rainGuard: picoRoom == RoomRule.rain ? b.rooms.rainGuard : 100,
+              rainKeep: picoRoom == RoomRule.rain ? b.rooms.rainKeep : 0,
             ),
     );
     final events = <CombatEvent>[
@@ -634,6 +637,10 @@ class CombatEngine {
   );
 
   /// Viento de altura: las patadas cuestan menos.
+  /// Lluvia: la Guardia de las cartas rinde menos.
+  static int rained(Trial t, int guard) =>
+      t.rainGuard >= 100 ? guard : (guard * t.rainGuard / 100).round();
+
   static int windDiscount(Trial t, CardDef def) =>
       t.room == RoomRule.wind && def.type == CardType.kick
       ? t.windDiscount
@@ -882,7 +889,10 @@ class CombatEngine {
       reason: validate(s, PlayCard(uid)),
       damage: dealt,
       structure: s.enemy.staggered ? 0 : str,
-      guard: _guardOf(def, c.upgrades, stance, s.awakened.guardBonus),
+      guard: rained(
+        s.trial,
+        _guardOf(def, c.upgrades, stance, s.awakened.guardBonus),
+      ),
       height: def.height,
       stanceAfter: stanceAfter,
       advancesForms: advances,
@@ -972,6 +982,7 @@ class CombatEngine {
       stolen: e.stolen,
       guardBlocks: intent.mirror ? s.lastAttackType : intent.blocks,
       hidden: (s.trial.room == RoomRule.fog && s.turn.isOdd) ||
+          (s.trial.room == RoomRule.ambush && s.turn == 1) ||
           (s.trial.fogOpening && s.turn == 1),
       reaction: e.reaction,
     );
@@ -1054,7 +1065,10 @@ class CombatEngine {
     d.hand.remove(card);
     events.add(CardPlayed(def.id));
 
-    final g = _guardOf(def, card.upgrades, d.stance, d.awakened.guardBonus);
+    final g = rained(
+      d.trial,
+      _guardOf(def, card.upgrades, d.stance, d.awakened.guardBonus),
+    );
     if (def.type == CardType.defense) {
       d.guard += g;
       d.guardHeight = def.height;
@@ -1890,8 +1904,10 @@ class CombatEngine {
       100,
       _tal(d.talismans, (e) => e.guardKeepPct, d.weaponEffect),
     );
-    final kept = d.turn > 1 ? d.guard * keep ~/ 100 : 0;
-    if (kept > 0) {
+    // Lluvia: la mitad de la Guardia pasa al turno siguiente.
+    final wet = math.max(keep, d.trial.rainKeep);
+    final kept = d.turn > 1 ? d.guard * wet ~/ 100 : 0;
+    if (kept > 0 && keep > 0) {
       for (final id in _slots(d.talismans, d.weaponEffect)) {
         if (_fx(id, d.weaponEffect).guardKeepPct > 0) {
           events.add(_trig(id));

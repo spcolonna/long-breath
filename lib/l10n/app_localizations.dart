@@ -6535,6 +6535,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Te golpea por {n}'**
   String momentStrike(int n);
+
+  /// No description provided for @campKeepTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Una bendición viaja con vos'**
+  String get campKeepTitle;
+
+  /// No description provided for @campKeepHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las demás se quedan en este lugar. Elegí cuál te llevás a la etapa siguiente.'**
+  String get campKeepHint;
 }
 
 class _AppLocalizationsDelegate

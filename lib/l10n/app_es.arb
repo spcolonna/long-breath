@@ -3693,5 +3693,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "campKeepTitle": "Una bendición viaja con vos",
+  "campKeepHint": "Las demás se quedan en este lugar. Elegí cuál te llevás a la etapa siguiente."
 }

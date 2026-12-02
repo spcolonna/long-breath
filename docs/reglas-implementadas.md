@@ -74,7 +74,7 @@ Si llega a 0, el próximo turno empieza con −2 de Aliento (mínimo 0) y la Est
 - **Roles:** con otro en escena, al terminar el turno enemigo el protector le da Guardia a su compañero y el sanador cura al más herido (desequilibrados no).
 
 ## Salas y retos
-- **Niebla:** en los turnos impares no se ve la intención. **Viento:** las patadas cuestan 1 de Aliento menos. **Puente:** los rivales vienen de a uno. **Campana:** al terminar cada tercer turno golpea a todos (4/6/8 por etapa); tu Guardia cubre; a los rivales no los baja de 1.
+- **Niebla:** en los turnos impares no se ve la intención. **Viento:** las patadas cuestan 1 de Aliento menos. **Puente:** los rivales vienen de a uno. **Campana:** al terminar cada tercer turno golpea a todos (4/6/8 por etapa); tu Guardia cubre; a los rivales no los baja de 1. **Lluvia (雨):** la Guardia de las cartas de defensa rinde 75% (redondeado) y al empezar tu turno conservás la mitad de la que te quedó. **Emboscada (伏, solo en el bosque, peso doble):** los rivales arrancan sin la cobertura del bambú, pero su intención del primer turno no se ve.
 - **Retos:** sin perder Vida; rematar al último rival Desequilibrado; ganar en ≤2 turnos; no terminar dos turnos seguidos en la misma postura. Cumplirlo da +10/14/18 de jade.
 
 ## Mano
@@ -147,8 +147,8 @@ Si llega a 0, el próximo turno empieza con −2 de Aliento (mínimo 0) y la Est
 - No deja aliento, loto, jade, maestría ni Picos. Guarda jugados, cumbres y piso más alto por camino, y la racha de días seguidos.
 
 ## Dominio de la etapa (01/12)
-- Cada etapa tiene una barra de dominio: cada pelea ganada suma 1 y el élite, 2 (huir o el jefe, nada). Al llegar a 4 y a 8, después del botín, se elige 1 de 3 **bendiciones** del lugar.
-- Las bendiciones son talismanes de la etapa (`"rarity": "blessing"`, `"stage": N` en `talismans.json`): 5 por lugar, nunca salen como premio ni cuentan para los hitos de talismanes, y se pierden al subir a la etapa siguiente (el dominio vuelve a 0).
+- Cada etapa tiene una barra de dominio: cada pelea ganada suma 1 y el élite, 2 (huir o el jefe, nada); cumplir el reto de la sala suma 1 más y resolver un evento sin pelea (explorar), 1. Al llegar a 4 y a 8, después del botín, se elige 1 de 3 **bendiciones** del lugar.
+- Las bendiciones son talismanes de la etapa (`"rarity": "blessing"`, `"stage": N` en `talismans.json`): 5 por lugar, nunca salen como premio ni cuentan para los hitos de talismanes, y se pierden al subir a la etapa siguiente (el dominio vuelve a 0), salvo **una** que se elige llevar en la fogata del campamento (la que viene de antes no cuenta para los umbrales de la etapa nueva).
   - **Bosque:** Brote de Bambú (curar 3 al ganar), Caña Flexible (desvío daña 5), Sombra del Bosque (conservás 25% de la Guardia), Viento entre las Cañas (+1 Aliento el primer turno), Rocío de la Mañana (+4 Estructura).
   - **Monasterio:** Incienso (forma cura 6), Gong (rival −3 Estructura), Sutra Abierto (robar al quebrar), Quietud Zen (+1 Guardia al cambiar de postura), Cuenco de Limosna (+10 jade por pelea).
   - **Cumbre:** Picada del Águila (+2 a golpes pesados), Nieve Eterna (+5 Estructura), Mar de Nubes (+1 Aliento al encadenar), Sol de la Cumbre (+6 daño con Vida baja), Pino del Risco (conservás 25% de la Guardia).

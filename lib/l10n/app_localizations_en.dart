@@ -4163,4 +4163,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String momentStrike(int n) {
     return 'It strikes you for $n';
   }
+
+  @override
+  String get campKeepTitle => 'One blessing travels with you';
+
+  @override
+  String get campKeepHint =>
+      'The others stay in this place. Choose which one you take to the next stage.';
 }

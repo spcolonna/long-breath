@@ -14,7 +14,15 @@ enum RoomRule {
   bridge,
 
   /// Campana: cada tantos turnos repica y golpea a todos (a vos y a ellos).
-  bell;
+  bell,
+
+  /// Lluvia: la Guardia de las cartas rinde menos, pero la mitad pasa al
+  /// turno siguiente.
+  rain,
+
+  /// Emboscada del bambú (solo en el bosque): los rivales saltan de las
+  /// cañas sin su cobertura, pero su primer golpe no se ve venir.
+  ambush;
 
   static RoomRule? parse(Object? s) =>
       s is String ? RoomRule.values.asNameMap()[s] : null;
@@ -196,6 +204,8 @@ class Trial {
     this.fogOpening = false,
     this.thinAir = 0,
     this.cover = 0,
+    this.rainGuard = 100,
+    this.rainKeep = 0,
   });
 
   static const none = Trial();
@@ -227,6 +237,11 @@ class Trial {
   /// Bambú del bosque: Guardia con la que arrancan vos y cada rival.
   final int cover;
 
+  /// Lluvia: % de la Guardia de las cartas que rinde y % que pasa al turno
+  /// siguiente.
+  final int rainGuard;
+  final int rainKeep;
+
   /// Trae algo que mostrar en la ficha del combate.
   bool get shown =>
       room != null || challenge != null || thinAir > 0 || cover > 0;
@@ -247,6 +262,8 @@ class Trial {
     fogOpening: fogOpening,
     thinAir: thinAir ?? this.thinAir,
     cover: cover,
+    rainGuard: rainGuard,
+    rainKeep: rainKeep,
   );
 }
 
@@ -266,6 +283,9 @@ class RoomsDef {
     this.shuangChance = 0,
     this.shuangMax = 0,
     this.shuangWeaken = 0,
+    this.rainGuard = 75,
+    this.rainKeep = 50,
+    this.ambushWeight = 2,
   });
 
   static const none = RoomsDef();
@@ -299,6 +319,14 @@ class RoomsDef {
   /// % de Vida menos con que arrancan los rivales de un atajo de Shuang.
   final int shuangWeaken;
 
+  /// Lluvia: % de la Guardia de las cartas que rinde y % que pasa al turno
+  /// siguiente.
+  final int rainGuard;
+  final int rainKeep;
+
+  /// Peso de la emboscada entre las condiciones del bosque.
+  final int ambushWeight;
+
   static int _at(List<int> l, int stage) =>
       l.isEmpty ? 0 : l[stage.clamp(0, l.length - 1)];
 
@@ -323,6 +351,9 @@ class RoomsDef {
           windDiscount: j['windDiscount'] as int? ?? 1,
           swiftTurns: j['swiftTurns'] as int? ?? 3,
           revengeJade: _ints(j['revengeJade']),
+          rainGuard: j['rainGuard'] as int? ?? 75,
+          rainKeep: j['rainKeep'] as int? ?? 50,
+          ambushWeight: j['ambushWeight'] as int? ?? 2,
           shuangChance: j['shuangChance'] as int? ?? 0,
           shuangMax: j['shuangMax'] as int? ?? 0,
           shuangWeaken: j['shuangWeaken'] as int? ?? 0,

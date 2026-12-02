@@ -31,6 +31,7 @@ void main() {
     Challenge? challenge,
     int hp = 50,
     int stage = 0,
+    bool stageRule = false,
   }) => engine
       .start(
         deck: [
@@ -47,6 +48,7 @@ void main() {
         stage: stage,
         room: room,
         challenge: challenge,
+        stageRule: stageRule,
       )
       .state;
 
@@ -77,6 +79,44 @@ void main() {
       expect(engine.costOf(windy, kick), engine.costOf(calm, kick) - 1);
       final palm = data.card('tui_zhang');
       expect(engine.costOf(windy, palm), engine.costOf(calm, palm));
+    });
+
+    test('lluvia: la Guardia rinde menos y la mitad pasa al turno siguiente',
+        () {
+      final deck = [for (var i = 0; i < 20; i++) ...filler];
+      final dry = play(setup(deck), 'ge_dang').state.player.guard;
+      final wet = play(setup(deck, room: RoomRule.rain), 'ge_dang').state;
+      expect(wet.player.guard, (dry * rooms.rainGuard / 100).round());
+      // La vista previa de la carta ya muestra lo que rinde.
+      final rainy = setup(deck, room: RoomRule.rain);
+      final uid = rainy.hand.firstWhere((c) => c.cardId == 'ge_dang').uid;
+      expect(engine.preview(rainy, uid).guard,
+          play(rainy, 'ge_dang').state.player.guard - rainy.player.guard);
+      // Contra un rival que no ataca de entrada, la mitad queda.
+      final quiet = data.enemies.values.firstWhere((e) =>
+          e.rank == EnemyRank.common &&
+          e.phases.first.pattern.first.kind != IntentKind.attack);
+      final g = play(setup(deck, room: RoomRule.rain, enemy: quiet.id),
+              'ge_dang')
+          .state;
+      final next = endTurn(g).state;
+      expect(next.player.guard,
+          greaterThanOrEqualTo(g.player.guard * rooms.rainKeep ~/ 100));
+      final dryNext = endTurn(play(setup(deck, enemy: quiet.id), 'ge_dang')
+              .state)
+          .state;
+      expect(dryNext.player.guard, 0);
+    });
+
+    test('emboscada: sin cobertura del bambú y el primer golpe no se ve', () {
+      final deck = [for (var i = 0; i < 20; i++) ...filler];
+      final forest = setup(deck, stageRule: true);
+      final ambush = setup(deck, stageRule: true, room: RoomRule.ambush);
+      expect(forest.enemy.guard, greaterThan(ambush.enemy.guard));
+      expect(forest.player.guard, ambush.player.guard);
+      expect(engine.intentView(ambush).hidden, isTrue);
+      expect(engine.intentView(forest).hidden, isFalse);
+      expect(engine.intentView(endTurn(ambush).state).hidden, isFalse);
     });
 
     test('campana: cada 3 turnos golpea a todos; la Guardia te cubre', () {
@@ -305,6 +345,10 @@ void main() {
               expect(data.enemy(d.enemy!).rank, EnemyRank.common);
             }
             if (d.rule == RoomRule.fog) expect(d.light, 'niebla');
+            if (d.rule == RoomRule.ambush) {
+              expect(data.balance.stages[r.stage].rule?.kind,
+                  StageRule.bamboo);
+            }
             if (d.rule == RoomRule.bridge) {
               expect(d.waves, isNotEmpty);
               expect(d.together, isFalse);

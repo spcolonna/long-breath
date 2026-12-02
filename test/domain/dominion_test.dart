@@ -133,5 +133,53 @@ void main() {
     final fled = run.finishCombat(inside, won: true, hp: inside.hp, fledWith: 0);
     expect(fled.dominion, r.dominion);
     expect(RunState.fromJson(won.toJson()).dominion, won.dominion);
+    final feat = run.finishCombat(inside,
+        won: true, hp: inside.hp, challengeMet: true);
+    expect(feat.dominion, won.dominion + dom.challenge);
+  });
+
+  RunState onMap(int seed) {
+    var r = run.newRun(seed: seed);
+    while (r.phase != RunPhase.map) {
+      r = r.phase == RunPhase.legacy
+          ? run.chooseLegacy(r, LegacyPick.stat)
+          : r.copyWith(phase: RunPhase.map);
+    }
+    return r;
+  }
+
+  test('explorar: resolver un evento sin pelea suma dominio', () {
+    final r = onMap(4);
+    final event = data.events.firstWhere((e) =>
+        !e.ambush &&
+        e.options.any((o) =>
+            o.duel == null && o.chance == null && o.outcome.duel == null));
+    final option = event.options.firstWhere((o) =>
+        o.duel == null && o.chance == null && o.outcome.duel == null);
+    final at = r.copyWith(phase: RunPhase.event, eventId: event.id);
+    if (!run.canChoose(at, option)) return;
+    final after = run.resolveEvent(at, option.id);
+    expect(after.dominion, r.dominion + dom.explore);
+  });
+
+  test('al pasar de etapa se conserva la bendición elegida, y una sola', () {
+    final r = onMap(5);
+    final own = [
+      for (final t in data.talismans.values)
+        if (t.blessing && t.stage == 0) t.id,
+    ];
+    var clear = run.addTalisman(run.addTalisman(r, own[0]), own[1]);
+    clear = clear.copyWith(phase: RunPhase.stageClear);
+    expect(run.blessingsHeld(clear), [own[0], own[1]]);
+    final next = run.advanceStage(clear,
+        awakening: clear.awakeningOptions.firstOrNull, keep: own[1]);
+    expect(run.blessingsHeld(next), [own[1]]);
+    // La que viene de antes no cuenta para los umbrales de la etapa nueva.
+    expect(run.blessingsTaken(next), 0);
+    expect(
+      () => run.advanceStage(clear,
+          awakening: clear.awakeningOptions.firstOrNull, keep: 'nada'),
+      throwsStateError,
+    );
   });
 }

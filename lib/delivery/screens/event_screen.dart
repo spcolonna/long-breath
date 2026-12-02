@@ -399,6 +399,8 @@ class _EventScreenState extends ConsumerState<EventScreen> {
         context.go('/combat');
       case RunPhase.reward:
         context.go('/reward');
+      case RunPhase.blessing:
+        context.go('/blessing');
       default:
         context.go('/map');
     }

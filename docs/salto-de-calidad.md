@@ -73,7 +73,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 - **Cómo medir:** en la Crónica, que la relación victorias/caídas no sea plana entre comunes; en el simulador, que el bot experto gane claramente más que el prudente (hoy la diferencia viene de las decisiones de mazo, no de la pelea).
 
 ### 1.5 Salas con condiciones y retos opcionales
-> **Estado (26/11):** ✅ niebla, viento (patadas −1), puente y campana; 4 retos con jade; se ven en la puerta. Retos cumplidos 51/58% (promedio/experto). Falta: lluvia y más condiciones.
+> **Estado (26/11):** ✅ niebla, viento (patadas −1), puente y campana; 4 retos con jade; se ven en la puerta. Retos cumplidos 51/58% (promedio/experto). Lluvia y emboscada del bambú hechas (02/12).
 
 - **Problema:** ~24 peleas por subida con 8–10 comunes por etapa: se repiten.
 - **Propuesta:**
@@ -146,7 +146,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 - **Cómo medir:** minutos por etapa (meta 20–25) y repetición de rivales por subida.
 
 ### 3.2 Dominio de la etapa
-> **Estado (01/12):** ✅ barra por etapa (pelea ganada +1, élite +2), umbrales 4 y 8, 3 bendiciones a elegir de 5 por lugar, duran la etapa. Falta: sumar por retos y exploración, y conservar una al cambiar de etapa. Ver `NOTAS.md`.
+> **Estado (01/12):** ✅ barra por etapa (pelea ganada +1, élite +2), umbrales 4 y 8, 3 bendiciones a elegir de 5 por lugar, duran la etapa. Retos y exploración suman y se conserva una al cambiar de etapa (02/12). Ver `NOTAS.md`.
 - **Problema:** se crece entre subidas, pero poco dentro de una etapa.
 - **Propuesta:** una barra por etapa que se llena peleando, cumpliendo retos y explorando. En cada umbral se elige una **bendición del lugar** (del bosque, del monasterio, de la cumbre) que dura esa etapa. Al pasar de etapa se conserva una sola.
 - **Cómo:** estado en `run_engine.dart`; la barra vive junto a la de altitud en `map_screen.dart`.
@@ -154,7 +154,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 - **Cómo medir:** que en el acto 3 de cada etapa el jugador tenga 2–3 bendiciones y que se elijan variadas.
 
 ### 3.3 Una regla propia por etapa
-> **Estado (01/12):** ✅ bambú (bosque), campana (monasterio) y aire fino (cumbre), en todas las peleas de la subida. Falta: emboscadas atadas al bambú. Ver `NOTAS.md`.
+> **Estado (01/12):** ✅ bambú (bosque), campana (monasterio) y aire fino (cumbre), en todas las peleas de la subida. Emboscadas del bambú hechas (02/12, condición de sala del bosque). Ver `NOTAS.md`.
 - **Propuesta:** cada etapa enseña algo y obliga a adaptar el build.
   - **Bosque:** bambú — cobertura que frena el primer golpe y emboscadas.
   - **Monasterio:** campanas — turnos marcados que premian o castigan.

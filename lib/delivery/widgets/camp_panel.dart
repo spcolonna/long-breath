@@ -20,6 +20,9 @@ class CampPanel extends ConsumerWidget {
     required this.vows,
     required this.picked,
     required this.onPick,
+    this.blessings = const [],
+    this.kept,
+    this.onKeep,
   });
 
   /// La carta o el sueño de esta noche (null: una noche tranquila).
@@ -27,6 +30,11 @@ class CampPanel extends ConsumerWidget {
   final List<String> vows;
   final String? picked;
   final ValueChanged<String?> onPick;
+
+  /// Bendiciones que se tienen: se elige una para llevar ([kept]).
+  final List<String> blessings;
+  final String? kept;
+  final ValueChanged<String>? onKeep;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -125,6 +133,60 @@ class CampPanel extends ConsumerWidget {
                         dimmed: picked != null && picked != id,
                         taking: false,
                         accent: Palette.sky,
+                        child: TalismanTile(id: id, badgeSize: 44),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+          if (blessings.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            StaggerIn(
+              index: 3 + vows.length,
+              delay: const Duration(milliseconds: 450),
+              child: PaperPanel(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                child: Column(
+                  children: [
+                    Text(
+                      t.campKeepTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: Palette.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      t.campKeepHint,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Palette.textDim,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final (i, id) in blessings.indexed)
+              StaggerIn(
+                index: 4 + vows.length + i,
+                delay: const Duration(milliseconds: 500),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Press(
+                    child: GestureDetector(
+                      key: ValueKey('keep_$id'),
+                      onTap: () => onKeep?.call(id),
+                      child: PickCard(
+                        picked: kept == id,
+                        dimmed: kept != null && kept != id,
+                        taking: false,
+                        accent: Palette.blossom,
                         child: TalismanTile(id: id, badgeSize: 44),
                       ),
                     ),

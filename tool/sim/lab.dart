@@ -554,7 +554,8 @@ RunLog playRun(GameData data, Bot bot, int seed,
         final aw = r.awakeningOptions;
         r = runEngine.advanceStage(r,
             awakening: aw.isEmpty ? null : aw[tRng.nextInt(aw.length)],
-            vow: bot.pickVow(runEngine, r));
+            vow: bot.pickVow(runEngine, r),
+            keep: runEngine.blessingsHeld(r).lastOrNull);
       case RunPhase.blessing:
         r = runEngine.chooseBlessing(r, bot.pickTalisman(runEngine, r));
       case RunPhase.victory || RunPhase.defeat:

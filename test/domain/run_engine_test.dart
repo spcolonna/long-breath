@@ -133,6 +133,11 @@ void main() {
           ? run.chooseRewardUpgrade(r, r.deck.firstWhere(run.canUpgrade).uid)
           : run.chooseReward(r, null);
     }
+    // Explorar suma dominio: con el evento llega al primer umbral.
+    if (r.phase == RunPhase.blessing) {
+      expect(r.dominion, greaterThanOrEqualTo(4));
+      r = run.chooseBlessing(r, r.talismanOptions.first);
+    }
     expect(r.phase, RunPhase.map);
     r = run.enter(r, 'n4');
     expect(r.phase, RunPhase.fountain);
