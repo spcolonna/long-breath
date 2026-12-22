@@ -25,6 +25,7 @@ class HeroSprite extends StatefulWidget {
     this.strikeKey = 0,
     this.hurtKey = 0,
     this.guardKey = 0,
+    this.parryKey = 0,
     this.victory = false,
     this.defeated = false,
     this.glyph,
@@ -38,6 +39,9 @@ class HeroSprite extends StatefulWidget {
   final int strikeKey;
   final int hurtKey;
   final int guardKey;
+
+  /// Desvió un golpe: gira el cuerpo y barre con el arma.
+  final int parryKey;
   final bool victory;
   final bool defeated;
 
@@ -52,6 +56,9 @@ class HeroSprite extends StatefulWidget {
   final String? weapon;
   final int weaponLevel;
 
+  /// Desde que arranca el golpe hasta que llega: el daño se muestra acá.
+  static const impactDelay = Duration(milliseconds: 240);
+
   @override
   State<HeroSprite> createState() => _HeroSpriteState();
 }
@@ -59,10 +66,15 @@ class HeroSprite extends StatefulWidget {
 class _HeroSpriteState extends State<HeroSprite> with TickerProviderStateMixin {
   late final _idle = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 2800));
+  // Tramos del golpe: agache, llegada (240 de 560 ms) y sostén del contacto.
+  static const _crouch = 0.18, _contact = 240 / 560, _hold = 0.5;
+
   // Mantiene el cuerpo (y su imagen) al poner o quitar los filtros.
   final _body = GlobalKey();
   late final _strike = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 380));
+      vsync: this, duration: const Duration(milliseconds: 560));
+  late final _parry = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 420));
   late final _hurt = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 480));
   late final _guard = AnimationController(
@@ -81,6 +93,7 @@ class _HeroSpriteState extends State<HeroSprite> with TickerProviderStateMixin {
     super.didUpdateWidget(old);
     if (widget.strikeKey != old.strikeKey) _strike.forward(from: 0);
     if (widget.hurtKey != old.hurtKey) _hurt.forward(from: 0);
+    if (widget.parryKey != old.parryKey) _parry.forward(from: 0);
     if (widget.guardKey != old.guardKey) _guard.forward(from: 0);
     if ((widget.victory && !old.victory) || (widget.defeated && !old.defeated)) {
       _end.forward(from: 0);
@@ -91,6 +104,7 @@ class _HeroSpriteState extends State<HeroSprite> with TickerProviderStateMixin {
   void dispose() {
     _idle.dispose();
     _strike.dispose();
+    _parry.dispose();
     _hurt.dispose();
     _guard.dispose();
     _end.dispose();
@@ -110,21 +124,40 @@ class _HeroSpriteState extends State<HeroSprite> with TickerProviderStateMixin {
       errorBuilder: (_, _, _) => SizedBox(width: w, height: h),
     );
     return AnimatedBuilder(
-      animation: Listenable.merge([_idle, _strike, _hurt, _guard, _end]),
+      animation: Listenable.merge([_idle, _strike, _parry, _hurt, _guard, _end]),
       builder: (context, child) {
         final idle = Curves.easeInOut.transform(_idle.value);
         final st = _strike.value;
-        // Un solo empuje: sale rápido y vuelve despacio. Sin amague hacia
+        // Un solo empuje: se agacha en el lugar, sale y llega justo cuando se
+        // muestra el daño (_contact); vuelve despacio. Sin amague hacia
         // atrás, que con la vuelta se leía como dos idas y venidas.
-        final s = 0.5 *
-            (st < 0.3
-                ? Curves.easeOutCubic.transform(st / 0.3)
-                : 1 - Curves.easeInOutSine.transform((st - 0.3) / 0.7));
-        // Estiramiento mientras sale (0–0.25) y aplaste al chocar (0.25–0.5).
-        final stretch = _strike.isAnimating && st < 0.25 ? math.sin(math.pi * st / 0.25) : 0.0;
-        final squash = _strike.isAnimating && st >= 0.25 && st < 0.5
-            ? math.sin(math.pi * (st - 0.25) / 0.25)
+        final still = calm(context);
+        final reach = !_strike.isAnimating || still
+            ? 0.0
+            : st < _crouch
+            ? 0.0
+            : st < _contact
+            ? Curves.easeInQuad.transform((st - _crouch) / (_contact - _crouch))
+            : st < _hold
+            ? 1.0
+            : 1 - Curves.easeInOutSine.transform((st - _hold) / (1 - _hold));
+        final s = 0.65 * reach;
+        // Agache: junta fuerza hundiéndose, sin moverse del lugar.
+        final crouch = _strike.isAnimating && !still && st < _contact
+            ? math.sin(math.pi * math.min(1, st / (_crouch * 1.6)))
             : 0.0;
+        // Estiramiento mientras sale y aplaste al chocar.
+        final stretch = reach > 0 && st < _contact ? reach : 0.0;
+        final squash = reach > 0 && st >= _contact && st < 0.7
+            ? math.sin(math.pi * (st - _contact) / (0.7 - _contact))
+            : 0.0;
+        // Desvío: un giro seco que se frena, con el arma barriendo.
+        final pv = _parry.value;
+        final parry = !_parry.isAnimating || still
+            ? 0.0
+            : pv < 0.22
+            ? Curves.easeOutCubic.transform(pv / 0.22)
+            : 1 - Curves.easeInOutCubic.transform((pv - 0.22) / 0.78);
         final hv = _hurt.value;
         final hurting = _hurt.isAnimating;
         const stop = 0.15;
@@ -152,7 +185,9 @@ class _HeroSpriteState extends State<HeroSprite> with TickerProviderStateMixin {
                 left: w * heroHand.dx - len / 6,
                 top: h * heroHand.dy - len * shape.grip,
                 child: Transform.rotate(
-                  angle: shape.angle + 1.1 * s + 0.04 * (idle - 0.5),
+                  // Se alza al agacharse y cae con el golpe; al desviar, barre.
+                  angle: shape.angle - 0.35 * crouch + 0.95 * reach -
+                      0.8 * parry + 0.04 * (idle - 0.5),
                   alignment: Alignment(0, shape.grip * 2 - 1),
                   child: WeaponArt(
                     id: weapon,
@@ -227,11 +262,11 @@ class _HeroSpriteState extends State<HeroSprite> with TickerProviderStateMixin {
                         fontWeight: FontWeight.w900,
                         color: accent.withValues(alpha: 0.22))),
               // Estela de tinta del camino al embestir.
-              if (_strike.isAnimating && !calm(context))
+              if (reach > 0)
                 Transform.translate(
                   offset: Offset(26 * s, -16 * s - h * 0.05),
                   child: InkTrail(
-                    progress: st / 0.7,
+                    progress: ((st - _crouch) / 0.6).clamp(0.0, 1.0),
                     color: accent,
                     direction: const Offset(0.85, -1),
                     length: h * 0.32,
@@ -239,18 +274,18 @@ class _HeroSpriteState extends State<HeroSprite> with TickerProviderStateMixin {
                   ),
                 ),
               Transform.translate(
-                offset: Offset(shake + 26 * s - 14 * knock - 10 * fall,
+                offset: Offset((still ? 0 : shake) + 26 * s + 7 * parry - 14 * knock - 10 * fall,
                     -16 * s + 6 * knock + hop + h * 0.08 * fall),
                 child: Transform.rotate(
-                  angle: -0.18 * fall,
+                  angle: -0.18 * fall + 0.09 * parry + 0.035 * reach,
                   alignment: Alignment.bottomCenter,
                   child: Transform.scale(
                     // Squash & stretch: se estira al salir y se aplasta al
                     // llegar al contacto.
                     scaleX: 1 + 0.015 * idle + 0.07 * s.clamp(0, 1) -
-                        0.05 * stretch + 0.07 * squash,
+                        0.05 * stretch + 0.07 * squash + 0.05 * crouch,
                     scaleY: 1 + 0.015 * idle + 0.07 * s.clamp(0, 1) +
-                        0.08 * stretch - 0.06 * squash,
+                        0.08 * stretch - 0.06 * squash - 0.08 * crouch,
                     alignment: Alignment.bottomCenter,
                     // Los filtros cuestan una capa por cuadro: solo cuando
                     // hacen algo (al caer o al recibir un golpe).

@@ -77,7 +77,7 @@ class _EnemyStage extends ConsumerWidget {
                   _Entrance(
                     // El que entra en un grupo también cae desde arriba.
                     key: ValueKey(slot.wave),
-                    child: EnemySprite(
+                    child: RepaintBoundary(child: EnemySprite(
                       key: foe.key,
                       def: def,
                       staggered: e.staggered,
@@ -87,7 +87,7 @@ class _EnemyStage extends ConsumerWidget {
                       heavyHit: foe.heavy,
                       dying: foe.dying,
                       size: size,
-                    ),
+                    )),
                   ),
                   // Tinta de cada golpe, escudo al cubrirse, porcelana rota al
                   // desequilibrarlo y pétalos al vencerlo.
@@ -649,6 +649,9 @@ class _Entrance extends StatefulWidget {
 
   final Widget child;
 
+  /// Lo que tarda la ruta en descubrir la arena.
+  static const routeLead = 240;
+
   @override
   State<_Entrance> createState() => _EntranceState();
 }
@@ -658,10 +661,25 @@ class _EntranceState extends State<_Entrance>
   late final _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 700),
-  )..forward();
+  );
+  Timer? _wait;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.value > 0 || _c.isAnimating || _wait != null) return;
+    // Si la pantalla recién está entrando, cae cuando ya se la ve.
+    final route = ModalRoute.of(context)?.animation;
+    final entering = route != null && route.status == AnimationStatus.forward;
+    _wait = Timer(
+      Duration(milliseconds: entering ? _Entrance.routeLead : 0),
+      () => _c.forward(),
+    );
+  }
 
   @override
   void dispose() {
+    _wait?.cancel();
     _c.dispose();
     super.dispose();
   }
@@ -725,13 +743,15 @@ class _MiniBar extends StatelessWidget {
             color: Palette.surface.withValues(alpha: 0.88),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(
-            '$value/$max',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              fontFeatures: [FontFeature.tabularFigures()],
+          // Baja contando, junto con la barra.
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: CountUp(
+              value: value,
+              duration: const Duration(milliseconds: 350),
+              format: (v) => '$v/$max',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ),
         ),

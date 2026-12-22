@@ -66,7 +66,12 @@ enum Sfx {
 enum Music {
   menu('music_menu'),
   training('music_training'),
+  map('music_map'),
+  map2('music_map_2'),
+  map3('music_map_3'),
   combat('music_combat'),
+  combat2('music_combat_2'),
+  combat3('music_combat_3'),
   elite('music_elite'),
   boss('music_boss'),
   victory('jingle_victory', loop: false),
@@ -77,6 +82,20 @@ enum Music {
 
   final String id;
   final bool loop;
+
+  /// La del mapa de cada etapa: bosque, monasterio y cumbre.
+  static Music mapOf(int stage) => switch (stage) {
+    0 => map,
+    1 => map2,
+    _ => map3,
+  };
+
+  /// La de las peleas comunes de cada etapa.
+  static Music combatOf(int stage) => switch (stage) {
+    0 => combat,
+    1 => combat2,
+    _ => combat3,
+  };
 }
 
 /// Audio del juego. Los archivos que falten se ignoran en silencio, así el
@@ -94,6 +113,10 @@ abstract class GameAudio {
 
   /// Cambia la música de fondo con fundido. La misma pista no se reinicia.
   void music(Music track);
+
+  /// Cuánto suena la capa extra de la pista (`<id>_flow`), de 0 a 1: suma
+  /// tambores y contracanto sin cortar la música. Sigue al Flujo.
+  void intensity(double level);
 
   /// Toca un jingle sin loop y baja la música de fondo mientras suena.
   void jingle(Music track);
@@ -116,6 +139,8 @@ class SilentAudio implements GameAudio {
   void voice(String enemyId) {}
   @override
   void music(Music track) {}
+  @override
+  void intensity(double level) {}
   @override
   void jingle(Music track) {}
   @override

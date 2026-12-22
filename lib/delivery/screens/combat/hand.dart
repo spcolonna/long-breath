@@ -245,7 +245,11 @@ class _Leaving {
     this.scale = 1,
     this.burn = false,
     this.pile,
+    this.delayMs = 0,
   });
+
+  /// Espera antes de salir: la mano se descarta en abanico, no en bloque.
+  final int delayMs;
   final int id;
   final CombatCard card;
   final Offset pos;
@@ -312,6 +316,7 @@ class _HandAreaState extends ConsumerState<_HandArea> {
     _known = {for (final c in old.hand) c.uid};
     final now = {for (final c in widget.hand) c.uid};
     final fan = _Fan(old.hand.length, _width);
+    var gone = 0;
     for (final (i, c) in old.hand.indexed) {
       if (now.contains(c.uid)) continue;
       final played = c.uid == widget.playedUid;
@@ -334,6 +339,7 @@ class _HandAreaState extends ConsumerState<_HandArea> {
           scale: played ? _Fan.zoom : 1,
           burn: burn,
           pile: played || burn ? null : _centerOf(widget.discardKey, fan.w),
+          delayMs: played || calm(context) ? 0 : 35 * gone++,
         ),
       );
     }
@@ -440,8 +446,10 @@ class _HandAreaState extends ConsumerState<_HandArea> {
             alignment: Alignment(fan.growX(i), 1),
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutBack,
-            child: Transform.rotate(
-              angle: selected ? 0 : fan.angle(i),
+            child: AnimatedRotation(
+              turns: selected ? 0 : fan.angle(i) / (2 * math.pi),
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
               child: TutorialAnchor(
                 id: 'card:${c.cardId}',
                 child: GestureDetector(
@@ -788,15 +796,17 @@ class _LeaveCard extends StatefulWidget {
 
 class _LeaveCardState extends State<_LeaveCard>
     with SingleTickerProviderStateMixin {
+  int get _move => widget.leaving.target != null
+      ? 260
+      : widget.leaving.burn
+      ? 520
+      : 380;
+
   late final _c =
       AnimationController(
           vsync: this,
           duration: Duration(
-            milliseconds: widget.leaving.target != null
-                ? 260
-                : widget.leaving.burn
-                ? 520
-                : 380,
+            milliseconds: _move + widget.leaving.delayMs,
           ),
         )
         ..addStatusListener((s) {
@@ -817,7 +827,9 @@ class _LeaveCardState extends State<_LeaveCard>
     return AnimatedBuilder(
       animation: _c,
       builder: (_, child) {
-        final t = _c.value;
+        final t =
+            ((_c.value * (_move + l.delayMs) - l.delayMs) / _move)
+                .clamp(0.0, 1.0);
         final Offset pos;
         final double angle, scale, opacity;
         if (l.target != null) {

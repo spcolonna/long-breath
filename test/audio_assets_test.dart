@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:long_breath/delivery/audio/game_audio.dart';
@@ -23,6 +24,27 @@ void main() {
     for (final m in Music.values) {
       expect(File('assets/audio/music/${m.id}.ogg').existsSync(), isTrue,
           reason: 'falta ${m.id}.ogg');
+    }
+  });
+
+  test('la capa de Flujo dura lo mismo que su pista (si no, se desfasan)', () {
+    // Última posición de muestra (granule) del OGG.
+    int samples(String id) {
+      final b = File('assets/audio/music/$id.ogg').readAsBytesSync();
+      for (var i = b.length - 14; i >= 0; i--) {
+        if (b[i] == 0x4F && b[i + 1] == 0x67 && b[i + 2] == 0x67 && b[i + 3] == 0x53) {
+          return b.buffer.asByteData().getInt64(i + 6, Endian.little);
+        }
+      }
+      return -1;
+    }
+
+    for (final m in [
+      Music.combat, Music.combat2, Music.combat3, Music.elite, Music.boss, //
+    ]) {
+      final n = samples(m.id);
+      expect(n, greaterThan(44100 * 50), reason: m.id);
+      expect(samples('${m.id}_flow'), n, reason: m.id);
     }
   });
 

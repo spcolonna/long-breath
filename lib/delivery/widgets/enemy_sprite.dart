@@ -42,6 +42,10 @@ class EnemySprite extends StatefulWidget {
   /// Desde que empieza el ataque hasta que el golpe llega al héroe.
   static const impactDelay = Duration(milliseconds: 330);
 
+  /// Lo mismo cuando encadena: si [attackKey] cambia a mitad de un ataque,
+  /// vuelve a lanzarse desde donde está, sin repetir el amague entero.
+  static const chainDelay = Duration(milliseconds: 150);
+
   @override
   State<EnemySprite> createState() => _EnemySpriteState();
 }
@@ -62,6 +66,20 @@ class _EnemySpriteState extends State<EnemySprite>
     vsync: this,
     duration: const Duration(milliseconds: 620),
   );
+  // Desde dónde encadena el golpe siguiente (null = ataque suelto).
+  (double, double, double)? _chainFrom;
+  static const _chainAt = (330 - 150) / 620;
+
+  // Se inclina de a poco al desequilibrarse, y las estrellas giran.
+  late final _lean = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: widget.staggered ? 1 : 0,
+  );
+  late final _dizzy = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
   late final _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 500),
@@ -81,13 +99,22 @@ class _EnemySpriteState extends State<EnemySprite>
   void didChangeDependencies() {
     super.didChangeDependencies();
     loopUnlessCalm(context, _idle, reverse: true);
+    _spinStars();
   }
 
   @override
   void didUpdateWidget(EnemySprite old) {
     super.didUpdateWidget(old);
     if (widget.hitKey != old.hitKey) _hit.forward(from: 0);
-    if (widget.attackKey != old.attackKey) _attack.forward(from: 0);
+    if (widget.attackKey != old.attackKey) {
+      final chained = _attack.isAnimating && _attack.value > 0.5;
+      _chainFrom = chained ? _poseNow() : null;
+      _attack.forward(from: chained ? _chainAt : 0);
+    }
+    if (widget.staggered != old.staggered) {
+      widget.staggered ? _lean.forward() : _lean.reverse();
+      _spinStars();
+    }
     if (widget.pulseKey != old.pulseKey) _pulse.forward(from: 0);
     if (widget.dying && !old.dying) _death.forward(from: 0);
     // Una oleada nueva reusa este estado (GlobalKey): la caída anterior no
@@ -105,8 +132,34 @@ class _EnemySpriteState extends State<EnemySprite>
     _hit.dispose();
     _attack.dispose();
     _pulse.dispose();
+    _lean.dispose();
+    _dizzy.dispose();
     _death.dispose();
     super.dispose();
+  }
+
+  void _spinStars() {
+    if (widget.staggered) {
+      if (!_dizzy.isAnimating) loopUnlessCalm(context, _dizzy);
+    } else {
+      _dizzy.stop();
+    }
+  }
+
+  /// La pose de este instante; al encadenar, funde desde la anterior.
+  (double, double, double) _poseNow() {
+    final t = _attack.value;
+    final pose = _attackPose(t);
+    final from = _chainFrom;
+    if (from == null || t >= 0.42) return pose;
+    final k = Curves.easeInOut.transform(
+      ((t - _chainAt) / (0.42 - _chainAt)).clamp(0.0, 1.0),
+    );
+    return (
+      from.$1 + (pose.$1 - from.$1) * k,
+      from.$2 + (pose.$2 - from.$2) * k,
+      from.$3 + (pose.$3 - from.$3) * k,
+    );
   }
 
   /// Amague hacia atrás, embestida rápida hacia el jugador y regreso.
@@ -136,7 +189,15 @@ class _EnemySpriteState extends State<EnemySprite>
     final size = widget.size;
     final accent = rankColor(widget.def.rank);
     return AnimatedBuilder(
-      animation: Listenable.merge([_idle, _hit, _attack, _pulse, _death]),
+      animation: Listenable.merge([
+        _idle,
+        _hit,
+        _attack,
+        _pulse,
+        _death,
+        _lean,
+        _dizzy,
+      ]),
       builder: (context, _) {
         final idle = Curves.easeInOut.transform(_idle.value);
         final h = _hit.value;
@@ -154,9 +215,17 @@ class _EnemySpriteState extends State<EnemySprite>
             : 0.0;
         final flash = hitting ? (h < stop ? 0.9 : 0.9 * (1 - after)) : 0.0;
         final squash = hitting ? 0.06 * knock : 0.0;
-        final (atkDy, atkScale, atkStretch) = _attackPose(_attack.value);
+        final still = calm(context);
+        final (atkDy, atkScale, atkStretch) = still
+            ? (0.0, 0.0, 0.0)
+            : _poseNow();
         // Los jefes cambian a su pose de ataque durante la embestida.
-        final lunging = _attack.value > 0.3 && _attack.value < 0.9;
+        // (entra y sale fundida, en unos 40 ms).
+        final at = _attack.value;
+        final lunging = !_attack.isAnimating
+            ? 0.0
+            : (((at - 0.3) / 0.07).clamp(0.0, 1.0) *
+                  ((0.94 - at) / 0.07).clamp(0.0, 1.0));
         final figure = _Figure(
           def: widget.def,
           size: size,
@@ -166,9 +235,9 @@ class _EnemySpriteState extends State<EnemySprite>
         final pulse = math.sin(math.pi * _pulse.value);
         final dying = widget.dying;
         final d = dying ? _death.value : 0.0;
-        final wobble = widget.staggered
-            ? -0.08 + 0.05 * math.sin(_idle.value * math.pi * 2)
-            : 0.0;
+        final wobble =
+            Curves.easeOutBack.transform(_lean.value) *
+            (-0.08 + 0.05 * math.sin(_dizzy.value * math.pi * 2));
         final breathe = 1 + 0.02 * idle;
         return SizedBox(
           width: size,
@@ -213,7 +282,7 @@ class _EnemySpriteState extends State<EnemySprite>
                 progress: d,
                 child: Transform.translate(
                   offset: Offset(
-                    shake,
+                    still ? 0 : shake,
                     atkDy - (widget.heavyHit ? 16 : 8) * knock - 26 * d,
                   ),
                   child: Transform.rotate(
@@ -246,7 +315,7 @@ class _EnemySpriteState extends State<EnemySprite>
               if (widget.staggered && !dying)
                 Positioned(
                   top: size * 0.02,
-                  child: _DizzyStars(progress: _idle.value, width: size * 0.4),
+                  child: _DizzyStars(progress: _dizzy.value, width: size * 0.4),
                 ),
             ],
           ),
@@ -264,13 +333,15 @@ class _Figure extends StatelessWidget {
     required this.def,
     required this.size,
     required this.accent,
-    this.attacking = false,
+    this.attacking = 0,
   });
 
   final EnemyDef def;
   final double size;
   final Color accent;
-  final bool attacking;
+
+  /// Cuánto se ve la pose de ataque (0 a 1).
+  final double attacking;
 
   @override
   Widget build(BuildContext context) {
@@ -280,9 +351,10 @@ class _Figure extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        Opacity(opacity: attacking ? 0 : 1, child: base),
+        // La de base queda firme hasta que la otra la tapa: no se transparenta.
+        Opacity(opacity: 1 - attacking * attacking, child: base),
         Opacity(
-          opacity: attacking ? 1 : 0,
+          opacity: attacking,
           child: Image.asset(
             'assets/art/enemies/${def.art}_attack.webp',
             width: size,

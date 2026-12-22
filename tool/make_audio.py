@@ -11,12 +11,14 @@ Identidad (docs/arte/sonido.md): kung fu luminoso. Percusión china seca
 (dagu, bloque de madera, platillos bo, gong chico), cuerdas pulsadas
 (guzheng, pipa) y flauta dizi, en pentatónica. Sin reverb larga ni nada
 oscuro. Efectos: WAV mono 44,1 kHz 16 bit, pico −1 dB. Música: OGG Vorbis
-estéreo con loop sin corte. La semilla es fija: el resultado se repite.
+estéreo con loop sin corte (melodías en music_score.py, instrumentos y
+mezcla en music_synth.py). La semilla es fija: el resultado se repite.
 """
 
 import json
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import soundfile as sf
@@ -740,109 +742,6 @@ def _fold(x, n):
     return out
 
 
-def _motif(r, length, center=7, span=5):
-    """Frase pentatónica: paso a paso, saltos chicos, termina en nota estable."""
-    steps, s = [], center
-    for i in range(length):
-        s += int(r.choice([-2, -1, -1, 1, 1, 2, 0, 3, -3], p=[.1, .2, .15, .2, .15, .07, .05, .04, .04]))
-        s = int(np.clip(s, center - span, center + span))
-        steps.append(s)
-    steps[-1] = center + int(r.choice([0, 5, -5])) if length > 3 else steps[-1]
-    return steps
-
-
-def _rhythm(r, beats, dense):
-    """Duraciones en beats que suman `beats`."""
-    out, left = [], beats
-    while left > 1e-6:
-        opts = [0.5, 1, 1, 1.5, 2] if not dense else [0.25, 0.5, 0.5, 0.5, 1, 1]
-        d = float(r.choice([o for o in opts if o <= left] or [left]))
-        out.append(d)
-        left -= d
-    return out
-
-
-# Progresiones en grados de la pentatónica (raíz del bajo por compás)
-PROG_BRIGHT = [0, 0, 3, 3, 4, 4, 2, 3]
-PROG_DRIVE = [0, 0, 4, 3, 0, 0, 2, 4]
-PROG_YU = [4, 4, 2, 3, 4, 4, 0, 3]  # modo 羽 (más tenso, no oscuro)
-
-
-def compose(tid, bpm, bars, prog, base, intensity, lead='dizi', seed=1):
-    """Arma un loop: percusión, bajo pulsado, acompañamiento y melodía."""
-    r = np.random.default_rng(seed)
-    beat = 60 / bpm
-    bar = 4 * beat
-    length = bars * bar
-    tr = Track(length)
-    motifs = [(_motif(r, 8), _rhythm(r, 8, intensity > 1)) for _ in range(3)]
-    for b in range(bars):
-        t0 = b * bar
-        root = prog[b % len(prog)]
-        section = (b // 8) % 4  # A A' B A''
-        # --- percusión
-        if intensity >= 1:
-            for k in range(4):
-                if k in (0, 2) or (intensity >= 2 and k == 3 and b % 2):
-                    tr.add(dagu(95 if k == 0 else 110, 0.4, 1.0 if k == 0 else 0.7, 0.6, 0.16), t0 + k * beat, -0.1, 0.55)
-            sub = 4 if intensity >= 2 else 2
-            for k in range(4 * sub // 2):
-                acc = 0.5 if k % 2 == 0 else 0.3
-                tr.add(woodblock(1250 if k % 2 == 0 else 1500, 0.06, 1, 0.012), t0 + k * beat * 2 / sub, 0.35, acc * 0.5)
-            if b % 4 == 0:
-                tr.add(cymbal(0.9, 1, 0.3, seed=b), t0, 0.2, 0.25 + 0.1 * intensity)
-            if intensity >= 3 and b % 8 == 7:
-                for k in range(8):
-                    tr.add(dagu(120, 0.2, 0.6 + 0.05 * k, 0.6, 0.07), t0 + 2 * beat + k * beat / 4, 0, 0.5)
-        else:
-            if b % 2 == 0:
-                tr.add(woodblock(900, 0.08, 1, 0.02), t0, 0.3, 0.25)
-            tr.add(woodblock(1200, 0.06, 1, 0.012), t0 + 2 * beat, 0.3, 0.18)
-            if b % 8 == 0:
-                tr.add(gong(330, 1.6, 1, 0.8), t0, -0.2, 0.18)
-        if intensity >= 3 and b % 8 == 0:
-            tr.add(gong(196, 2.0, 1, 1.0), t0, -0.25, 0.35)
-        # --- bajo (guzheng grave)
-        bass_note = hz(penta(root, base - 24))
-        pat = [0, 2] if intensity < 2 else [0, 1.5, 2, 3.5]
-        for k in pat:
-            tr.add(pluck(bass_note, 1.2, 0.6, 0.6), t0 + k * beat, -0.15, 0.55)
-        # --- acompañamiento: arpegio de guzheng
-        chord = [root, root + 2, root + 3, root + 5]
-        step = beat / (2 if intensity < 2 else 4) if intensity else beat
-        for k in range(int(round(bar / step))):
-            if intensity == 0 and k % 2:
-                continue
-            s = chord[k % len(chord)] if (k // 4) % 2 == 0 else chord[-1 - k % len(chord)]
-            tr.add(pluck(hz(penta(s, base - 12)), 0.7, 1.0, 0.35), t0 + k * step, 0.3, 0.16 if intensity else 0.2)
-        if lead == 'pipa' and intensity >= 2 and b % 2 == 1:
-            # trémolo de pipa sobre la quinta
-            n = hz(penta(root + 3, base))
-            for k in range(8):
-                tr.add(pluck(n, 0.2, 1.3, 0.08), t0 + 2 * beat + k * beat / 4, 0.4, 0.13)
-        # --- melodía (frases de 2 compases)
-        if b % 2 == 0 and not (section == 0 and b % 8 < 2 and intensity == 0):
-            mi = [0, 0, 1, 2][section] if b % 4 == 0 else [1, 0, 2, 1][section]
-            notes, rhythm = motifs[mi]
-            shift = root if section == 2 else 0
-            tt = t0
-            for s, d in zip(notes, rhythm):
-                if r.random() < 0.08:
-                    tt += d * beat
-                    continue
-                f = hz(penta(s + shift, base))
-                if lead == 'dizi' or (lead == 'mix' and section in (0, 3)):
-                    tr.add(dizi(f, d * beat * 0.95 + 0.05, amp=1, breath=0.1), tt, -0.25, 0.36)
-                else:
-                    tr.add(pluck(f, max(0.4, d * beat * 1.4), 1.2, 0.4), tt, -0.25, 0.42)
-                    if intensity >= 2:
-                        tr.add(pluck(f * 2, 0.3, 1.1, 0.15), tt + 0.01, 0.25, 0.12)
-                tt += d * beat
-    mixd = _stereo_room(tr.buf, 0.5, 0.16, seed)
-    out = _fold(mixd, int(length * SR))
-    return out
-
-
 def jingle(kind):
     tr = Track(8, tail=0)
     if kind == 'victory':
@@ -881,33 +780,33 @@ def jingle(kind):
     return _stereo_room(tr.render_once(0.6), 0.6, 0.18)
 
 
-MUSIC = {  # id: parámetros de compose (bpm, compases ⇒ loop de ~70–80 s)
-    'music_menu': dict(bpm=76, bars=24, prog=PROG_BRIGHT, base=BASE_MIDI, intensity=0, lead='mix', seed=11),
-    'music_training': dict(bpm=96, bars=28, prog=PROG_BRIGHT, base=BASE_MIDI + 2, intensity=1, lead='guzheng', seed=23),
-    'music_combat': dict(bpm=120, bars=36, prog=PROG_DRIVE, base=BASE_MIDI, intensity=2, lead='pipa', seed=37),
-    'music_elite': dict(bpm=132, bars=40, prog=PROG_YU, base=BASE_MIDI - 2, intensity=2, lead='dizi', seed=41),
-    'music_boss': dict(bpm=140, bars=44, prog=PROG_YU, base=BASE_MIDI - 3, intensity=3, lead='mix', seed=53),
-}
-
-
-def write_music(name, x):
-    x = _norm(x, 10 ** (-1.5 / 20))
+def write_music(name, x, squeeze=.75):
     path = os.path.join(MUSIC_DIR, name + '.ogg')
-    sf.write(path, x.astype(np.float32), SR, format='OGG', subtype='VORBIS')
+    sf.write(path, x.astype(np.float32), SR, format='OGG', subtype='VORBIS', compression_level=squeeze)
     print(f'  {name}: {len(x) / SR:.1f} s, {os.path.getsize(path) / 1e6:.2f} MB')
 
 
+def _one_track(mid):
+    import music_synth
+    base, flow = music_synth.compose(mid)
+    write_music(mid, base)
+    if flow is not None:
+        write_music(mid + '_flow', flow, .85)
+
+
 def make_music(only=None):
+    """Las pistas: partitura en music_score.py, sonido en music_synth.py."""
+    from music_score import SCORES
     os.makedirs(MUSIC_DIR, exist_ok=True)
-    for mid, params in MUSIC.items():
-        if only and mid not in only:
-            continue
-        write_music(mid, compose(mid, **params))
+    ids = [m for m in SCORES if not only or m in only]
+    # Cada pista es independiente: de a cuatro procesos.
+    with ProcessPoolExecutor(max_workers=min(4, max(1, len(ids)))) as pool:
+        list(pool.map(_one_track, ids))
     for kind in ('victory', 'defeat', 'run_won'):
         name = f'jingle_{kind}'
         if only and name not in only:
             continue
-        write_music(name, jingle(kind))
+        write_music(name, _norm(jingle(kind), 10 ** (-1.5 / 20)))
 
 
 if __name__ == '__main__':

@@ -261,6 +261,7 @@ Cada propuesta lleva: **Problema** (con dato), **Propuesta**, **Cómo** (archivo
 ---
 
 ## 8. Audio
+- **Estado (22/12):** ✅ melodías escritas a mano, tema por etapa (mapa y pelea) y capa que entra con el Flujo, todavía por síntesis. Falta: muestras o grabaciones reales, efectos propios para los eventos que comparten sonido, ambiente por etapa y deslizadores.
 - **Problema:** todo es sintetizado; no acompaña al arte pintado.
 - **Propuesta:**
   - Música con instrumentos reales (guzheng, dizi, erhu, tambores): un tema por etapa, más élite, jefe, menú y escuela, con capas que entran con el Flujo.

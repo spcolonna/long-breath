@@ -460,3 +460,19 @@ macOS no tiene `timeout`.
 - **Puesto de Tío Bao:** quien ya conoce a Bao (`bao_1`) oye siempre su campanilla (铃, «Puesto de Tío Bao») en vez de humo; se reconoce de lejos. Bao se acuerda de la última carta que le compraste (`ProgressStorage.baoLast`, por partida) y lo dice bajo su nombre.
 - **Récord por camino:** `ProgressStorage.bestFloors` (clave `bestFloors`, por partida; una partida vieja lo arma con su registro). Se ve en el santuario («Maestría 2/10 · récord: piso 14») y como número en las fichas de camino de Cumbres en Progreso.
 - 482 tests. Pendiente: verlo en el teléfono (que los sellos de lejos no choquen con la puerta del medio ni con la barra de arriba).
+
+## Animaciones y música (22/12)
+**Música** (antes: motivos al azar; en las peleas un `zip` cortaba la melodía y callaba casi la mitad del tiempo; sin variación, 1,7–2,4 LU).
+- Melodías a mano en `tool/music_score.py`, con un tema común («aliento») que vuelve en menú, mapa, pelea y jefe. Instrumentos nuevos en `tool/music_synth.py`: cuerda Karplus-Strong con púa y caja, dizi/xiao/erhu con frases ligadas y vibrato, sheng, tambores por modos. Mezcla circular (loop sin costura), todas a unos −17 LUFS.
+- 10 pistas (antes 5): mapa y pelea propios de cada etapa. Élite, jefe y las tres peleas tienen capa `_flow`: sigue al Flujo (`GameAudio.intensity`) y en las fases altas del jefe no baja de 0,6. Las dos capas arrancan en un grupo de voces y la muda sigue corriendo (`setInaudibleBehavior`), si no se desfasa.
+- Motor: la música se aparta un instante en golpes fuertes, pausa al ir al fondo, los efectos repetidos varían de tono, y un pedido viejo no pisa al nuevo.
+- Peso: música 4,8 → 13 MB.
+
+**Animaciones**
+- Héroe: agache en el lugar, arma arriba y contacto **a los 240 ms, junto con el daño** (antes el cuerpo pegaba ~125 ms antes). Sigue siendo un solo empuje, sin ir hacia atrás (pedido viejo del usuario). Al desviar gira y barre con el arma.
+- Rival: una embestida por golpe en las ráfagas, se inclina de a poco al desequilibrarse, estrellas que giran, y la pose de ataque de los jefes entra fundida. El contragolpe muestra su número.
+- Cámara lenta: una sacudida ya no corta la de una forma larga o un remate. El sello y su sonido comparten reloj; los números no desaparecen de golpe.
+- Entrada: el rival cae cuando la ruta ya descubrió la arena; la presentación se funde con ella. Salida: queda la última vista (antes, un indicador de carga).
+- Mano: descarte escalonado, giro suave al elegir. Vida y Estructura del rival bajan contando.
+- Movimiento reducido: héroe y rival ya no embisten. Rendimiento: `RepaintBoundary` en los dos, y la arena se duerme detrás del cierre.
+- Tests: `strike_timing_test` y largo de las capas en `audio_assets_test`. Visto en el simulador: entrada, golpe y turno del rival. **Pendiente en el teléfono:** oír la música (Claude no puede escucharla), ráfaga, desvío, remate de jefe y salida del combate.

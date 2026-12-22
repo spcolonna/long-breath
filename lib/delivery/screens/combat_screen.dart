@@ -120,6 +120,9 @@ class _Pop {
     this.dy = 0,
     this.heavy = false,
   });
+
+  /// Se quita de la lista cuando el número terminó de desvanecerse.
+  VoidCallback? onDone;
   final int id;
   final String text;
   final Color color;
@@ -235,6 +238,9 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
 
   /// Cada cambio de velocidad invalida los anteriores (el último manda).
   int _dilation = 0;
+
+  /// Cuánto dura la cámara lenta en curso (0 = ninguna).
+  int _dilationMs = 0;
   int _qiKey = 0;
   double _shakeStrength = 8;
   bool _victory = false, _defeated = false;
@@ -252,6 +258,13 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
   int _weaponHits = 0;
 
   GameAudio get _audio => ref.read(audioProvider);
+
+  /// Terminó y el cierre tapa la escena.
+  bool _asleep = false;
+
+  /// Lo último que se vio: queda en pantalla mientras la ruta se va, cuando
+  /// la pelea ya se cerró.
+  Widget? _last;
 
   /// Presentación de la élite o el jefe antes de la arena.
   bool _intro = false;
@@ -279,18 +292,20 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           : switch (rank) {
               EnemyRank.boss => Music.boss,
               EnemyRank.elite => Music.elite,
-              _ => Music.combat,
+              _ => Music.combatOf(ref.read(runControllerProvider)?.stage ?? 0),
             },
     );
-    if (!_intro) _begin();
+    _flowMusic(live.state);
+    // La ruta tarda en descubrir la arena: el rival cae cuando ya se ve.
+    if (!_intro) _begin(_Entrance.routeLead);
   }
 
   /// La arena aparece: cae el enemigo, cartel, reparto y talismanes.
-  void _begin() {
+  void _begin([int lead = 0]) {
     final live = ref.read(combatControllerProvider);
     if (live == null) return;
-    _after(120, () => _audio.play(Sfx.enemyDrop));
-    _after(300, () => _audio.play(Sfx.fightStart));
+    _after(lead + 120, () => _audio.play(Sfx.enemyDrop));
+    _after(lead + 300, () => _audio.play(Sfx.fightStart));
     _dealSounds(450, live.state.hand.length);
     // Grupo en oleadas: que se sepa desde el principio cuántos vienen.
     if (live.state.waveCount > 1) {
@@ -404,8 +419,10 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
       dy: dy,
       heavy: heavy,
     );
+    p.onDone = () {
+      if (mounted) setState(() => into.remove(p));
+    };
     into.add(p);
-    _after(heavy ? 1400 : 1100, () => setState(() => into.remove(p)));
   }
 
   void _shake(double strength) {
@@ -422,9 +439,14 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
 
   /// Cambios de velocidad en tramos (factor, ms): primero casi quieto y
   /// después cámara lenta, y vuelve a la normal. Un tramo nuevo reemplaza
-  /// a los que quedaban. Con movimiento reducido no hace nada.
+  /// a los que quedaban, salvo que sea más corto: el hit-stop de una
+  /// sacudida no corta la cámara lenta de un remate o de una forma larga.
+  /// Con movimiento reducido no hace nada.
   void _dilate(List<(double, int)> steps) {
     if (MediaQuery.disableAnimationsOf(context)) return;
+    final total = steps.fold(0, (a, s) => a + s.$2);
+    if (total < _dilationMs) return;
+    _dilationMs = total;
     final token = ++_dilation;
     var at = 0;
     for (final (factor, ms) in steps) {
@@ -438,11 +460,22 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
       at += ms;
     }
     _after(at, () {
-      if (_dilation == token) timeDilation = 1;
+      if (_dilation != token) return;
+      _dilationMs = 0;
+      timeDilation = 1;
     });
   }
 
+  /// La capa de la música que acompaña al Flujo. En las fases altas del jefe
+  /// nunca baja del todo: la pelea ya no afloja.
+  void _flowMusic(CombatState s) {
+    final flow = s.flow / CombatEngine.flowMax;
+    final floor = s.enemies.any((e) => e.phaseIndex > 0) ? 0.6 : 0.0;
+    _audio.intensity(math.max(flow, floor));
+  }
+
   void _present(CombatView prev, CombatView next) {
+    _flowMusic(next.state);
     // La arena arranca mostrando el estado anterior y se pone al día en el impacto.
     _shown ??= prev;
     final ev = next.events;
@@ -493,7 +526,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
     final rest = ev.any((e) => e is BreatherOffered);
     // La carta le pega al que estaba apuntado (si cae, ya se apunta al otro).
     final slot = prev.state.target;
-    _after(hits.isEmpty ? 150 : 240, () {
+    _after(hits.isEmpty ? 150 : HeroSprite.impactDelay.inMilliseconds, () {
       _impactOnEnemy(wave == null ? next : _fallen(prev, next), ev, slot);
       _banners(ev, slot);
       if (ev.any((e) => e is Victory)) {
@@ -897,6 +930,13 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
       at += EnemySprite.impactDelay.inMilliseconds;
       for (final (i, o) in outcomes.indexed) {
         final last = i == outcomes.length - 1;
+        // Cada golpe de la ráfaga tiene su propia embestida.
+        if (i > 0) {
+          _after(
+            at + i * 240 - EnemySprite.chainDelay.inMilliseconds,
+            () => setState(() => f.attack++),
+          );
+        }
         _after(at + i * 240, () {
           setState(() {
             _shown = view;
@@ -950,6 +990,23 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
               setState(() {
                 f.hit++;
                 f.spark++;
+                final dmg = back.fold(0, (a, e) => a + e.damage);
+                final str = back.fold(0, (a, e) => a + e.structure);
+                f.heavy = dmg >= 10;
+                if (dmg > 0) {
+                  _pop(f.pops, '−$dmg', Palette.lacquer, size: 34);
+                }
+                if (str > 0) {
+                  _pop(
+                    f.pops,
+                    '−$str',
+                    Palette.structure,
+                    size: 20,
+                    icon: Icons.hexagon_outlined,
+                    dx: 38,
+                    dy: 30,
+                  );
+                }
               });
             }
             _banners(ev, slot);
@@ -1017,12 +1074,6 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
     });
     // El último golpe se ve en cámara lenta.
     _dilate(grand ? [(10, 160), (4, 650)] : [(8, 110), (3, 300)]);
-    if (grand) {
-      _after(380, () {
-        Haptics.heavyImpact();
-        _audio.play(Sfx.victoryStamp);
-      });
-    }
     final wait = grand ? 600 : 0;
     _after(450 + wait, () {
       setState(() => _victory = true);
@@ -1033,6 +1084,8 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
       _audio.jingle(Music.victory);
       setState(() => _endShown = true);
     });
+    // Detrás del cierre la arena ya no se ve: deja de animarse.
+    _after(2100 + wait, () => setState(() => _asleep = true));
   }
 
   /// Se escapó: sale de escena sin la explosión de la victoria.
@@ -1483,9 +1536,22 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
       }
     });
     final live = ref.watch(combatControllerProvider);
-    if (live == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (live != null) {
+      _last = AnimatedSwitcher(
+        // La presentación se funde con la arena.
+        duration: Duration(milliseconds: calm(context) ? 0 : 320),
+        child: KeyedSubtree(key: ValueKey(_intro), child: _scene(live)),
+      );
     }
+    return AbsorbPointer(
+      absorbing: live == null,
+      child:
+          _last ??
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+    );
+  }
+
+  Widget _scene(CombatView live) {
     final data = ref.watch(dataProvider);
     final engine = ref.watch(combatEngineProvider);
     final shown = _shown ?? live;
@@ -1565,6 +1631,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
             style: run?.style,
             full: full,
             onDone: () {
+              if (!_intro) return;
               setState(() => _intro = false);
               _begin();
             },
@@ -1725,7 +1792,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
               child: Shake(
                 trigger: _shakeKey,
                 strength: _shakeStrength,
-                child: column,
+                child: TickerMode(enabled: !_asleep, child: column),
               ),
               builder: (_, sat, child) => sat >= 1
                   ? child!
@@ -1752,6 +1819,10 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
                 trigger: _finishKey,
                 hanzi: _finishHanzi,
                 color: _finishColor,
+                onStamp: () {
+                  Haptics.heavyImpact();
+                  _audio.play(Sfx.victoryStamp);
+                },
               ),
             ),
             Align(

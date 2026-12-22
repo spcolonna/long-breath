@@ -132,7 +132,12 @@ class PopText extends StatefulWidget {
     this.icon,
     this.rise = 56,
     this.heavy = false,
+    this.onDone,
   });
+
+  /// Terminó de desvanecerse. Sigue el reloj de la animación, así un número
+  /// no desaparece de golpe cuando hay cámara lenta.
+  final VoidCallback? onDone;
 
   final String text;
   final Color color;
@@ -152,7 +157,11 @@ class _PopTextState extends State<PopText> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(
     vsync: this,
     duration: Duration(milliseconds: widget.heavy ? 1300 : 1000),
-  )..forward();
+  )
+    ..addStatusListener((st) {
+      if (st == AnimationStatus.completed) widget.onDone?.call();
+    })
+    ..forward();
 
   @override
   void dispose() {
@@ -654,7 +663,12 @@ class FinisherSeal extends StatefulWidget {
     this.hanzi = '破',
     this.color = Palette.lacquer,
     this.size = 120,
+    this.onStamp,
   });
+
+  /// El sello tocó el papel: acá van el sonido y la vibración, para que
+  /// coincidan aunque el tiempo esté frenado.
+  final VoidCallback? onStamp;
 
   final int trigger;
   final String hanzi;
@@ -672,12 +686,22 @@ class _FinisherSealState extends State<FinisherSeal>
   late final _c = AnimationController(
     vsync: this,
     duration: FinisherSeal.duration,
-  );
+  )..addListener(_watchStamp);
+  bool _stamped = true;
+
+  void _watchStamp() {
+    if (_stamped || _c.value < 0.24) return;
+    _stamped = true;
+    widget.onStamp?.call();
+  }
 
   @override
   void didUpdateWidget(FinisherSeal old) {
     super.didUpdateWidget(old);
-    if (widget.trigger != old.trigger) _c.forward(from: 0);
+    if (widget.trigger != old.trigger) {
+      _stamped = false;
+      _c.forward(from: 0);
+    }
   }
 
   @override

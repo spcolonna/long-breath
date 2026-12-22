@@ -44,11 +44,11 @@ class MapScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Idempotente: si ya suena, sigue sin cortarse.
-    ref.read(audioProvider).music(Music.menu);
     final t = AppLocalizations.of(context);
     final run = ref.watch(runControllerProvider);
     if (run == null) return const SizedBox();
+    // Idempotente: si ya suena, sigue sin cortarse.
+    ref.read(audioProvider).music(Music.mapOf(run.stage));
     final data = ref.watch(dataProvider);
     final engine = ref.watch(runEngineProvider);
     final available = engine.available(run).toSet();
