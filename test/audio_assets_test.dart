@@ -27,6 +27,12 @@ void main() {
     }
   });
 
+  test('cada etapa tiene música propia de mapa, pelea, élite y jefe', () {
+    for (final of in [Music.mapOf, Music.combatOf, Music.eliteOf, Music.bossOf]) {
+      expect({for (var s = 0; s < 3; s++) of(s)}, hasLength(3));
+    }
+  });
+
   test('la capa de Flujo dura lo mismo que su pista (si no, se desfasan)', () {
     // Última posición de muestra (granule) del OGG.
     int samples(String id) {
@@ -40,7 +46,11 @@ void main() {
     }
 
     for (final m in [
-      Music.combat, Music.combat2, Music.combat3, Music.elite, Music.boss, //
+      for (var s = 0; s < 3; s++) ...[
+        Music.combatOf(s),
+        Music.eliteOf(s),
+        Music.bossOf(s),
+      ],
     ]) {
       final n = samples(m.id);
       expect(n, greaterThan(44100 * 50), reason: m.id);

@@ -47,6 +47,16 @@ THEMES = {
     'elite_b': '9h 10q 12q | 11q 10q 9h | 8h 7q 5q | 7t -q | 9h 12h | 14t 12q | 10q 9q 8q 7q | 9t -q',
     'jefe': '4q 4e 5e 7q 9q | 8e 7e 5e 7e 4h | 2e 4e 5e 4e 7q 5q | 4t -q | 9q 9e 10e 12q 10q | 9e 8e 7e 8e 5h | 7e 8e 9e 7e 5e 4e 2e 5e | 4t -q',
     'jefe_b': '9h 7q 8q | 9t 12q | 11q 10q 9q 7q | 8t -q | 9d 10e 12h | 14d 12e 10h | 9q 10e 9e 7q 5q | 4t -q',
+    # Élite y jefe del monasterio: marcha solemne, campanas graves.
+    'elite2': '4q 4e 5e 7e 5e 4q | 2e 4e 5e 7e 5h | 7e 7s 8s 7e 5e 4e 5e 7q | 6t -q | 9q 9e 8e 7e 8e 9q | 7e 5e 7e 8e 7h | 6e 7e 8e 6e 5e 4e 3e 2e | 4t -q',
+    'elite2_b': '9h 8q 7q | 10d 9e 10h | 10h 8q 7q | 8t -q | 9h 12q 10q | 10d 9e 8h | 8q 7q 6q 8q | 9t -q',
+    'jefe2': '4h 5q 7q | 5q 4e 5e 2h | 4q 5e 7e 8q 7q | 6t -q | 9h 8q 7q | 5e 7e 8e 7e 5h | 6q 8e 7e 6q 3q | 4t -q',
+    'jefe2_b': '7h 9q 10q | 9t 7q | 8h 10q 12q | 11t -q | 12h 10q 9q | 10d 9e 8h | 8q 9q 8q 6q | 9t -q',
+    # Élite y jefe de la cumbre: saltos abiertos; el jefe toma la subida del «aliento».
+    'elite3': '9e 9s 10s 12e 9e 7e 9e 10q | 9e 7e 5e 7e 4h | 5e 7e 9e 10e 12q 10q | 11t -q | 14e 12e 10e 12e 9q 12q | 10e 12e 10e 9e 7h | 8e 10e 11e 8e 6e 8e 7e 6e | 9t -q',
+    'elite3_b': '9h 14h | 12q 10q 9h | 10d 12e 13h | 11t -q | 12h 14q 12q | 13d 12e 10h | 11q 10q 8q 6q | 9t -q',
+    'jefe3': '4e 4s 5s 7q 7e 8e 9q | 10e 9e 7e 9e 5h | 7q 9e 10e 12q 10q | 11t -q | 12e 12s 13s 14q 12e 10e 9q | 10e 12e 10e 9e 7h | 8e 9e 10e 11e 10e 8e 7e 6e | 9t -q',
+    'jefe3_b': '7d 9e 12h | 14d 12e 10q 9q | 10q 12q 13h | 11t -q | 14h 12q 10q | 12d 13e 12q 10q | 11q 13q 11q 8q | 9t -q',
 }
 
 # Acordes: (bajo en semitonos desde la tónica, voces de arriba, siempre pentatónicas).
@@ -133,5 +143,33 @@ SCORES = {
         S('jefe_b', YU_CANTO, 'dizi', 3, 'bass', 'arp', 'sheng'),
         S('aliento', YU_CANTO, 'guzheng', 1, 'bass', 'arp', 'sheng', 'bells', octave=1),
         S('jefe_b', YU_CANTO, 'erhu', 3, 'bass', 'wood', 'arp', 'sheng', 'octava'),
+    ]),
+    'music_elite_2': dict(bpm=118, key=60, flow=True, sections=[
+        S('elite2', YU, 'guzheng', 2, 'bass', 'wood', 'campana'),
+        S('elite2', YU, 'pipa', 2, 'bass', 'wood', 'arp', 'octava', 'campana'),
+        S('elite2_b', YU_CANTO, 'erhu', 2, 'bass', 'arp', 'sheng', 'bells'),
+        S('elite2', YU, 'erhu', 3, 'bass', 'wood', 'arp', 'octava', 'campana'),
+    ]),
+    'music_elite_3': dict(bpm=140, key=57, flow=True, sections=[
+        S('elite3', YU, 'pipa', 2, 'bass', 'wood'),
+        S('elite3', YU, 'dizi', 2, 'bass', 'wood', 'arp'),
+        S('elite3_b', YU_CANTO, 'erhu', 2, 'bass', 'arp', 'sheng'),
+        S('cumbre_b', YU_CANTO, 'dizi', 1, 'arp', 'sheng', 'bells', 'bass'),
+        S('elite3', YU, 'erhu', 3, 'bass', 'wood', 'arp', 'sheng', 'octava'),
+    ]),
+    'music_boss_2': dict(bpm=126, key=60, flow=True, sections=[
+        S('jefe2', YU, 'guzheng', 2, 'bass', 'sheng', 'campana'),
+        S('jefe2', YU, 'erhu', 3, 'bass', 'wood', 'arp', 'octava', 'campana'),
+        S('jefe2_b', YU_CANTO, 'dizi', 3, 'bass', 'arp', 'sheng', 'campana'),
+        S('monasterio', CLARA, 'xiao', 1, 'bass', 'arp', 'sheng', 'bells', octave=1),
+        S('jefe2_b', YU_CANTO, 'erhu', 3, 'bass', 'wood', 'arp', 'sheng', 'octava', 'campana'),
+    ]),
+    'music_boss_3': dict(bpm=144, key=57, flow=True, sections=[
+        S('jefe3', YU, 'pipa', 2, 'bass', 'sheng'),
+        S('jefe3', YU, 'dizi', 3, 'bass', 'wood', 'arp', 'octava'),
+        S('jefe3_b', YU_CANTO, 'erhu', 3, 'bass', 'arp', 'sheng'),
+        S('cumbre', CANTO, 'dizi', 1, 'bass', 'arp', 'sheng', 'bells'),
+        S('jefe3_b', YU_CANTO, 'dizi', 3, 'bass', 'wood', 'arp', 'sheng', 'octava'),
+        S('aliento', CANTO, 'erhu', 3, 'bass', 'wood', 'arp', 'sheng', 'bells', octave=1),
     ]),
 }

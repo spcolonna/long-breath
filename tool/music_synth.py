@@ -432,6 +432,8 @@ def compose(mid):
                 base.add(chime(key + 12 + voic[1]), t(b), .5, .1, .5)
                 if bar % 4 == 2:
                     base.add(chime(key + 12 + voic[3]), t(b + 2), .55, .07, .5)
+            if 'campana' in lay and bar % 2 == 0:  # la campana grande del monasterio
+                base.add(chime(key - 12 + root % 12), t(b), -.1, .22, .5)
             if 'contra' in lay and bar % 4 == 3:  # responde donde la melodía calla
                 for j, st in enumerate((5, 7, 8, 10)):
                     pluck(base, deg(st, key), b + 2 + j * .5, .8, .5, .45, .36, 'guzheng', send=.4)

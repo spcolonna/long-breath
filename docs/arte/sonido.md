@@ -575,7 +575,7 @@ clean start with no silence, mobile-friendly mix.
 
 ## 4. Música
 
-> **Lo que suena hoy (22/12):** todo sale de `python3 tool/make_audio.py music` (o el id de una pista). La partitura está en `tool/music_score.py` y los instrumentos y la mezcla en `tool/music_synth.py`. Pistas: `music_menu`, `music_map`/`_2`/`_3` (mapa por etapa), `music_training`, `music_combat`/`_2`/`_3` (pelea por etapa), `music_elite`, `music_boss`. Las de pelea llevan una segunda capa `<id>_flow.ogg`, de **la misma duración exacta**, que sube con el Flujo. Los prompts de abajo sirven si se reemplaza por música generada o grabada.
+> **Lo que suena hoy (28/12):** todo sale de `python3 tool/make_audio.py music` (o el id de una pista). La partitura está en `tool/music_score.py` y los instrumentos y la mezcla en `tool/music_synth.py`. Pistas: `music_menu`, `music_map`/`_2`/`_3` (mapa por etapa), `music_training`, `music_combat`/`_2`/`_3` (pelea por etapa), `music_elite`/`_2`/`_3` y `music_boss`/`_2`/`_3` (élite y jefe por etapa). Las de pelea llevan una segunda capa `<id>_flow.ogg`, de **la misma duración exacta**, que sube con el Flujo. Los prompts de abajo sirven si se reemplaza por música generada o grabada.
 
 Prompts para Suno/Udio. Todo instrumental, sin voz.
 

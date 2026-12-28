@@ -286,13 +286,14 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
         live.state.turn <= 1 &&
         live.state.wave == 0 &&
         ref.read(cinematicsProvider);
+    final stage = ref.read(runControllerProvider)?.stage ?? 0;
     _audio.music(
       live.tutorial
           ? Music.training
           : switch (rank) {
-              EnemyRank.boss => Music.boss,
-              EnemyRank.elite => Music.elite,
-              _ => Music.combatOf(ref.read(runControllerProvider)?.stage ?? 0),
+              EnemyRank.boss => Music.bossOf(stage),
+              EnemyRank.elite => Music.eliteOf(stage),
+              _ => Music.combatOf(stage),
             },
     );
     _flowMusic(live.state);

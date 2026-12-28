@@ -73,7 +73,11 @@ enum Music {
   combat2('music_combat_2'),
   combat3('music_combat_3'),
   elite('music_elite'),
+  elite2('music_elite_2'),
+  elite3('music_elite_3'),
   boss('music_boss'),
+  boss2('music_boss_2'),
+  boss3('music_boss_3'),
   victory('jingle_victory', loop: false),
   defeat('jingle_defeat', loop: false),
   runWon('jingle_run_won', loop: false);
@@ -95,6 +99,20 @@ enum Music {
     0 => combat,
     1 => combat2,
     _ => combat3,
+  };
+
+  /// La de las élites de cada etapa.
+  static Music eliteOf(int stage) => switch (stage) {
+    0 => elite,
+    1 => elite2,
+    _ => elite3,
+  };
+
+  /// La del jefe de cada etapa.
+  static Music bossOf(int stage) => switch (stage) {
+    0 => boss,
+    1 => boss2,
+    _ => boss3,
   };
 }
 

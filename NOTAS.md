@@ -467,6 +467,7 @@ macOS no tiene `timeout`.
 - 10 pistas (antes 5): mapa y pelea propios de cada etapa. Élite, jefe y las tres peleas tienen capa `_flow`: sigue al Flujo (`GameAudio.intensity`) y en las fases altas del jefe no baja de 0,6. Las dos capas arrancan en un grupo de voces y la muda sigue corriendo (`setInaudibleBehavior`), si no se desfasa.
 - Motor: la música se aparta un instante en golpes fuertes, pausa al ir al fondo, los efectos repetidos varían de tono, y un pedido viejo no pisa al nuevo.
 - Peso: música 4,8 → 13 MB.
+- **28/12: élite y jefe propios por etapa** (`Music.eliteOf` / `bossOf`), así que cada etapa tiene sus 4 pistas: mapa, pelea, élite y jefe. La 1 conserva `music_elite` y `music_boss`; nuevas `_2` (Monasterio: marcha solemne, campana grave) y `_3` (Cumbre: saltos abiertos; el jefe final cierra con el «aliento» triunfal). Todas con capa de Flujo y a −17 LUFS. Música 13 → 20 MB. Menú y entrenamiento siguen siendo comunes. Falta oírlas.
 
 **Animaciones**
 - Héroe: agache en el lugar, arma arriba y contacto **a los 240 ms, junto con el daño** (antes el cuerpo pegaba ~125 ms antes). Sigue siendo un solo empuje, sin ir hacia atrás (pedido viejo del usuario). Al desviar gira y barre con el arma.
