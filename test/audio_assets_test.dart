@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:long_breath/delivery/audio/game_audio.dart';
+import 'package:long_breath/infrastructure/soloud_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Todo el sonido sale de `tool/make_audio.py`: cada efecto (con todas sus
 /// variantes), cada pista y la voz de cada enemigo tiene su archivo.
@@ -31,6 +33,31 @@ void main() {
     for (final of in [Music.mapOf, Music.combatOf, Music.eliteOf, Music.bossOf]) {
       expect({for (var s = 0; s < 3; s++) of(s)}, hasLength(3));
     }
+  });
+
+  test('cada etapa tiene su ambiente', () {
+    expect({for (var s = 0; s < 3; s++) Ambience.of(s)}, hasLength(3));
+    for (final a in Ambience.values) {
+      expect(File('assets/audio/music/${a.id}.ogg').existsSync(), isTrue,
+          reason: 'falta ${a.id}.ogg');
+    }
+  });
+
+  test('quien tenía la música o los efectos apagados los conserva así', () async {
+    Future<Map<AudioBus, double>> saved(Map<String, Object> values) async {
+      SharedPreferences.setMockInitialValues(values);
+      return SoloudAudio.savedVolumes(await SharedPreferences.getInstance());
+    }
+
+    expect((await saved({})).values, everyElement(1));
+    expect(await saved({'long_breath.musicOn': false}),
+        {AudioBus.music: 0, AudioBus.ambience: 0, AudioBus.sfx: 1});
+    expect(
+        await saved({
+          'long_breath.sfxOn': false,
+          'long_breath.volume.sfx': 0.4,
+        }),
+        {AudioBus.music: 1, AudioBus.ambience: 1, AudioBus.sfx: 0.4});
   });
 
   test('la capa de Flujo dura lo mismo que su pista (si no, se desfasan)', () {

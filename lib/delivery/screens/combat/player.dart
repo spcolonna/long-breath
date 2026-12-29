@@ -647,7 +647,9 @@ class _FlowGauge extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 3),
                   child: AnimatedContainer(
                     duration: d + Duration(milliseconds: reduce ? 0 : 60 * i),
-                    curve: Curves.easeOutBack,
+                    // Sin rebote: al apagarse el tramo, la sombra pasaría a
+                    // tener radio negativo.
+                    curve: Curves.easeOutCubic,
                     height: 7,
                     decoration: BoxDecoration(
                       color: i < level

@@ -51,7 +51,31 @@ enum Sfx {
   talismanTrigger('talisman_trigger', volume: 0.6),
   weaponTrigger('weapon_trigger', volume: 0.7),
   bellToll('bell_toll', volume: 0.8),
-  challengeMet('challenge_met', volume: 0.8);
+  challengeMet('challenge_met', volume: 0.8),
+  parry('parry'),
+  enemyReact('enemy_react', volume: 0.7),
+  enemyHeal('enemy_heal', volume: 0.6),
+  enemyRage('enemy_rage', volume: 0.55),
+  calm('calm', volume: 0.7),
+  breathDrain('breath_drain', volume: 0.7),
+  handFreeze('hand_freeze', volume: 0.7),
+  chain('chain', volume: 0.8),
+  circle('circle'),
+  counter('counter', volume: 0.9),
+
+  /// Remate del camino: la variante es el índice del estilo.
+  technique('technique', variants: 3),
+  flowMax('flow_max', volume: 0.9),
+  scaleShed('scale_shed', volume: 0.8),
+  scalesRegrow('scales_regrow', volume: 0.8),
+  jadeStolen('jade_stolen', volume: 0.6),
+  jadeSpend('jade_spend', volume: 0.7),
+  thorns('thorns', volume: 0.8),
+  playerBroken('player_broken'),
+  trialFailed('trial_failed', volume: 0.6),
+  guardBypass('guard_bypass', volume: 0.7),
+  enemyFlee('enemy_flee', volume: 0.8),
+  chestOpen('chest_open', volume: 0.9);
 
   const Sfx(this.id, {this.variants = 1, this.volume = 1});
 
@@ -116,11 +140,32 @@ enum Music {
   };
 }
 
+/// Lo que se oye detrás de la música en cada etapa. El id es el nombre del
+/// archivo en `assets/audio/music/`.
+enum Ambience {
+  forest('amb_forest'),
+  temple('amb_temple'),
+  summit('amb_summit');
+
+  const Ambience(this.id);
+
+  final String id;
+
+  static Ambience of(int stage) => switch (stage) {
+    0 => forest,
+    1 => temple,
+    _ => summit,
+  };
+}
+
+/// Lo que se regula por separado en Opciones.
+enum AudioBus { music, ambience, sfx }
+
 /// Audio del juego. Los archivos que falten se ignoran en silencio, así el
 /// juego funciona igual mientras el arte sonoro se va sumando.
 abstract class GameAudio {
-  bool get sfxOn;
-  bool get musicOn;
+  /// Volumen elegido, de 0 (apagado) a 1.
+  double volumeOf(AudioBus bus);
 
   /// Dispara un efecto. Con variantes elige una al azar y le varía el tono.
   /// [variant] fuerza una (0-based), p. ej. la nota de cada paso de forma.
@@ -141,16 +186,19 @@ abstract class GameAudio {
 
   void stopMusic();
 
-  Future<void> setSfxOn(bool on);
-  Future<void> setMusicOn(bool on);
+  /// Fondo de la etapa, con fundido; null lo apaga. [soft] lo baja para que en
+  /// la pelea no tape los golpes. El mismo ambiente no se reinicia.
+  void ambience(Ambience? ambience, {bool soft = false});
+
+  /// Se aplica al instante y se recuerda.
+  Future<void> setVolume(AudioBus bus, double volume);
 }
 
 /// Sin audio: tests y arranque, hasta que el motor real está listo.
 class SilentAudio implements GameAudio {
+  final _volumes = {for (final b in AudioBus.values) b: 1.0};
   @override
-  bool sfxOn = true;
-  @override
-  bool musicOn = true;
+  double volumeOf(AudioBus bus) => _volumes[bus]!;
   @override
   void play(Sfx sfx, {int? variant}) {}
   @override
@@ -164,7 +212,8 @@ class SilentAudio implements GameAudio {
   @override
   void stopMusic() {}
   @override
-  Future<void> setSfxOn(bool on) async => sfxOn = on;
+  void ambience(Ambience? ambience, {bool soft = false}) {}
   @override
-  Future<void> setMusicOn(bool on) async => musicOn = on;
+  Future<void> setVolume(AudioBus bus, double volume) async =>
+      _volumes[bus] = volume;
 }

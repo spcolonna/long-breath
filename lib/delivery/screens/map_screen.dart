@@ -37,6 +37,7 @@ import '../../domain/model/room.dart';
 import '../widgets/trial_widgets.dart';
 import '../widgets/memorial_tablet.dart';
 import '../widgets/stage_scene.dart' show LightWash;
+import '../widgets/options_sheet.dart';
 import '../widgets/story_scene.dart';
 
 class MapScreen extends ConsumerWidget {
@@ -48,7 +49,9 @@ class MapScreen extends ConsumerWidget {
     final run = ref.watch(runControllerProvider);
     if (run == null) return const SizedBox();
     // Idempotente: si ya suena, sigue sin cortarse.
-    ref.read(audioProvider).music(Music.mapOf(run.stage));
+    ref.read(audioProvider)
+      ..music(Music.mapOf(run.stage))
+      ..ambience(Ambience.of(run.stage));
     final data = ref.watch(dataProvider);
     final engine = ref.watch(runEngineProvider);
     final available = engine.available(run).toSet();
@@ -109,8 +112,24 @@ class MapScreen extends ConsumerWidget {
           PopupMenuButton<String>(
             tooltip: t.mapMore,
             icon: const Icon(Icons.more_vert_rounded),
-            onSelected: (_) => _confirmAbandon(context, ref),
+            onSelected: (v) => v == 'options'
+                ? showOptions(context)
+                : _confirmAbandon(context, ref),
             itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'options',
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.tune_rounded,
+                      color: Palette.text,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(t.options),
+                  ],
+                ),
+              ),
               PopupMenuItem(
                 value: 'abandon',
                 child: Row(

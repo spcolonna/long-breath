@@ -960,7 +960,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fightStart => 'En garde!';
 
   @override
-  String get soundEffects => 'Sound effects';
+  String get soundEffects => 'Effects';
+
+  @override
+  String get ambience => 'Ambience';
 
   @override
   String get music => 'Music';

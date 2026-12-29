@@ -961,7 +961,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fightStart => '¡En guardia!';
 
   @override
-  String get soundEffects => 'Efectos de sonido';
+  String get soundEffects => 'Efectos';
+
+  @override
+  String get ambience => 'Ambiente';
 
   @override
   String get music => 'Música';

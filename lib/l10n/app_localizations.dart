@@ -1631,8 +1631,14 @@ abstract class AppLocalizations {
   /// No description provided for @soundEffects.
   ///
   /// In es, this message translates to:
-  /// **'Efectos de sonido'**
+  /// **'Efectos'**
   String get soundEffects;
+
+  /// No description provided for @ambience.
+  ///
+  /// In es, this message translates to:
+  /// **'Ambiente'**
+  String get ambience;
 
   /// No description provided for @music.
   ///

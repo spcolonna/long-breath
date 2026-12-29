@@ -50,7 +50,9 @@ class _SchoolScreenState extends ConsumerState<SchoolScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(audioProvider).music(Music.menu);
+    ref.read(audioProvider)
+      ..music(Music.menu)
+      ..ambience(null);
   }
 
   @override

@@ -52,6 +52,7 @@ import '../widgets/stage_scene.dart';
 import '../widgets/talisman_widgets.dart';
 import '../widgets/weapon_art.dart';
 import '../widgets/weapon_widgets.dart';
+import '../widgets/options_sheet.dart';
 import '../feel.dart';
 
 part 'combat/arena.dart';
@@ -295,6 +296,10 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
               EnemyRank.elite => Music.eliteOf(stage),
               _ => Music.combatOf(stage),
             },
+    );
+    _audio.ambience(
+      live.tutorial ? null : Ambience.of(stage),
+      soft: true,
     );
     _flowMusic(live.state);
     // La ruta tarda en descubrir la arena: el rival cae cuando ya se ve.
@@ -768,13 +773,17 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
     });
     if (hits.isNotEmpty) {
       f.heavy ? Haptics.heavyImpact() : Haptics.mediumImpact();
-      _audio.play(
-        f.heavy
-            ? Sfx.hitHeavy
-            : dmg == 0
-            ? Sfx.block
-            : Sfx.hitLight,
-      );
+      // Si el rival lo para, suena el choque (en _banners) y nada más.
+      final parried = ev.any((e) => e is Parried);
+      if (!parried) {
+        _audio.play(
+          f.heavy
+              ? Sfx.hitHeavy
+              : dmg == 0
+              ? Sfx.block
+              : Sfx.hitLight,
+        );
+      }
     } else if (guard > 0) {
       Haptics.lightImpact();
     }
@@ -1092,7 +1101,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
   /// Se escapó: sale de escena sin la explosión de la victoria.
   void _fled() {
     Haptics.mediumImpact();
-    _audio.play(Sfx.enemySkip);
+    _audio.play(Sfx.enemyFlee);
     setState(() {
       _queue.clear();
       _current = null;
@@ -1139,17 +1148,20 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           _dilate([(9, 110), (3, 320)]);
           _queue.add(_Fx(t.broken, t.staggeredDouble, Palette.gold));
         case ScaleShed(:final remaining):
+          _audio.play(Sfx.scaleShed);
           _queue.add(_Fx(t.scaleShed, t.scalesLeft(remaining), Palette.jade));
         case Parried(:final damage):
           Haptics.heavyImpact();
-          _audio.play(Sfx.block);
+          _audio.play(Sfx.parry);
           _flashKey++;
           _shake(8);
           _pop(_heroPops, '−$damage', Palette.lacquer, size: 34);
           _queue.add(_Fx(t.parried, t.parriedDetail(damage), Palette.structure));
         case WrathCalmed():
+          _audio.play(Sfx.calm);
           _queue.add(_Fx(t.wrathCalmed, null, Palette.gold));
         case EnemyEnraged(:final total):
+          _after(260, () => _audio.play(Sfx.enemyRage));
           _pop(
             enemyPops,
             '+$total',
@@ -1159,7 +1171,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           );
         case EnemyReacted(:final index):
           Haptics.mediumImpact();
-          _audio.play(Sfx.enemyWindup);
+          _audio.play(Sfx.enemyReact);
           _pop(
             _foe(index).pops,
             t.reactionTag,
@@ -1180,7 +1192,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
             dy: -20,
           );
         case EnemyHealedAlly(:final to, :final amount):
-          _audio.play(Sfx.heal);
+          _audio.play(Sfx.enemyHeal);
           _pop(
             _foe(to).pops,
             '+$amount',
@@ -1209,9 +1221,11 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           _audio.play(Sfx.challengeMet);
           _queue.add(_Fx(t.trialMet, null, Palette.gold));
         case ChallengeFailed():
+          _audio.play(Sfx.trialFailed);
           Haptics.lightImpact();
           _queue.add(_Fx(t.trialFailed, null, Palette.textDim));
         case EnemyFurious(:final total):
+          _after(260, () => _audio.play(Sfx.enemyRage));
           _pop(
             enemyPops,
             '+$total',
@@ -1221,7 +1235,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           );
         case ThornsHurt(:final damage):
           Haptics.mediumImpact();
-          _audio.play(Sfx.playerHurt);
+          _audio.play(Sfx.thorns);
           _flashKey++;
           _pop(
             _heroPops,
@@ -1233,6 +1247,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
             dy: -10,
           );
         case EnemyRegenerated(:final amount):
+          _audio.play(Sfx.enemyHeal);
           _pop(
             enemyPops,
             '+$amount',
@@ -1243,17 +1258,19 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
             dy: -16,
           );
         case GuardBypassed():
+          _audio.play(Sfx.guardBypass);
           Haptics.lightImpact();
           _queue.add(_Fx(t.guardBypassed, t.guardBypassedDetail, Palette.sky));
         case BreathDrained(:final amount):
-          _audio.play(Sfx.breathSpend);
+          _after(130, () => _audio.play(Sfx.breathDrain));
           _queue.add(
             _Fx(t.breathDrained, t.breathDrainedDetail(amount), Palette.gold),
           );
         case HandFrozen(:final amount):
-          _audio.play(Sfx.breathSpend);
+          _after(130, () => _audio.play(Sfx.handFreeze));
           _queue.add(_Fx(t.handFrozen, t.handFrozenDetail(amount), Palette.sky));
         case JadeStolen(:final amount):
+          _audio.play(Sfx.jadeStolen);
           _pop(
             _heroPops,
             '−$amount',
@@ -1264,6 +1281,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
             dy: 30,
           );
         case PlayerBroken():
+          _audio.play(Sfx.playerBroken);
           Haptics.heavyImpact();
           _queue.add(_Fx(t.playerBroken, '−2 ${t.breath}', Palette.lacquer));
         case FormAdvanced(:final progress):
@@ -1310,7 +1328,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           // Cadena de postura: un toque doble y la cinta dorada.
           Haptics.mediumImpact();
           _after(110, Haptics.lightImpact);
-          _audio.play(Sfx.formStep, variant: 2);
+          _audio.play(Sfx.chain);
           final to = data.card(cardId).stance;
           _queue.add(
             _Fx(
@@ -1326,7 +1344,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           Haptics.heavyImpact();
           _after(120, Haptics.mediumImpact);
           _after(240, Haptics.lightImpact);
-          _audio.play(Sfx.formComplete);
+          _audio.play(Sfx.circle);
           _queue.add(
             _Fx(
               t.circleFloat,
@@ -1360,7 +1378,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           _queue.add(_Fx(t.counterReady, null, Palette.gold));
         case Countered(:final mode):
           Haptics.mediumImpact();
-          _audio.play(Sfx.talismanTrigger);
+          _audio.play(Sfx.counter);
           if (mode == CounterMode.free) {
             _queue.add(_Fx(t.counterFreeActive, null, Palette.gold));
           }
@@ -1369,7 +1387,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           final b = ref.read(dataProvider).balance;
           Haptics.heavyImpact();
           _after(120, Haptics.heavyImpact);
-          _audio.play(Sfx.broken);
+          _audio.play(Sfx.technique, variant: style.index);
           setState(() {
             _finishHanzi = b.statsOf(style).hanzi;
             _finishColor = styleColor(style);
@@ -1402,7 +1420,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           } else if (level >= CombatEngine.flowMax) {
             Haptics.heavyImpact();
             _after(140, Haptics.mediumImpact);
-            _audio.play(Sfx.formStep, variant: 4);
+            _audio.play(Sfx.flowMax);
             _queue.add(_Fx(t.flowUp(level), t.flowMaxSub, Palette.gold));
           } else {
             Haptics.selectionClick();
@@ -1436,6 +1454,19 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           final text = ref.read(textProvider);
           final name = id == null ? null : text.enemyMoment(id, phase, 'name');
           _dilate([(9, 140), (3, 380)]);
+          // Sobre el gong de la fase, lo que hace.
+          _after(420, () {
+            switch (kind) {
+              case MomentKind.roar:
+                if (id != null) _audio.voice(id);
+              case MomentKind.shatter:
+                _audio.play(Sfx.broken);
+              case MomentKind.frost:
+                _audio.play(Sfx.handFreeze);
+              case MomentKind.strike:
+                _audio.play(Sfx.hitHeavy);
+            }
+          });
           _queue.add(
             _Fx(
               name ?? (phase >= 2 ? t.enemyPhase3 : t.enemyPhase2),
@@ -1463,6 +1494,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
             dy: -40,
           );
         case QuestionFailed(:final index, :final punish):
+          _audio.play(Sfx.trialFailed);
           _pop(
             _foe(index).pops,
             '${t.askFailedPop} +$punish',
@@ -1473,7 +1505,7 @@ class _CombatScreenState extends ConsumerState<_CombatBody> {
           );
         case ScalesRegrown(:final scales):
           Haptics.mediumImpact();
-          _audio.play(Sfx.enemyGuard);
+          _audio.play(Sfx.scalesRegrow);
           _queue.add(_Fx(t.scalesRegrown, t.scalesNow(scales), Palette.jade));
         case TalismanTriggered(:final talismanId):
           setState(() => _talismanActs(talismanId));

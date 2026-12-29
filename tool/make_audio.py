@@ -533,7 +533,147 @@ def sfx_weapon_trigger(v):
                (slap(0.03, 2000, 8000, 0.3), 0.05))
 
 
+# Momentos que antes pedían prestado el sonido de otro (o no sonaban).
+
+def sfx_parry(v):
+    # Madera contra metal: el rival te para el golpe.
+    return room(mix(slap(0.03, 2500, 9000, 0.7, seed=300), lp(woodblock(520, 0.12, 0.8, 0.03), 3000),
+                    (bell(1480, 0.5, 0.55, 0.16, 2.76, 2.8), 0.004), (bell(2093, 0.35, 0.3, 0.1, 3.4, 2), 0.012)), 0.08, 0.1)
+
+
+def sfx_enemy_react(v):
+    return mix(whoosh(0.16, 900, 4500, 0.5, seed=301, q=2.2), (woodblock(980, 0.06, 0.7, 0.014), 0.1),
+               (woodblock(1240, 0.06, 0.8, 0.014), 0.17))
+
+
+def sfx_enemy_heal(v):
+    # Como el tuyo, pero abajo y con flauta: se entiende que es del otro.
+    return mix(bell(hz(penta(3)), 0.6, 0.4, 0.3, 2, 1.2), (bell(hz(penta(5)), 0.6, 0.4, 0.3, 2, 1.2), 0.11),
+               dizi(hz(penta(0)), 0.45, amp=0.3, breath=0.3))
+
+
+def sfx_enemy_rage(v):
+    return mix(*[(dagu(92 + 14 * i, 0.2, 0.5 + 0.2 * i, 0.6, 0.07), 0.085 * i) for i in range(3)],
+               whoosh(0.32, 200, 1800, 0.45, seed=303, q=2.2))
+
+
+def sfx_calm(v):
+    return mix(gong(330, 1.0, 0.5, 0.5), (dizi(hz(penta(7)), 0.35, amp=0.35, breath=0.25), 0.05),
+               (dizi(hz(penta(5)), 0.6, amp=0.35, breath=0.25), 0.33))
+
+
+def sfx_breath_drain(v):
+    a = mix(*[(dizi(hz(penta(s)), 0.2, amp=0.45, breath=0.5, glide=-0.05), 0.12 * i) for i, s in enumerate((8, 6, 3))])
+    return mix(a, (whoosh(0.3, 2500, 500, 0.35, seed=305), 0.14))
+
+
+def sfx_hand_freeze(v):
+    r = np.random.default_rng(306)
+    ice = [(chirp(4200 + 2600 * r.random(), 3600 + 1500 * r.random(), 0.02 + 0.02 * r.random(), 0.5 * (1 - i / 14)),
+            0.028 * i * (0.7 + 0.6 * r.random())) for i in range(11)]
+    return mix(*ice, (bell(hz(penta(17)), 0.8, 0.4, 0.3, 3.7, 1.1), 0.05), (bell(hz(penta(15)), 0.9, 0.35, 0.35, 3.7, 1.1), 0.18))
+
+
+def sfx_chain(v):
+    # Un eslabón: dos cuerdas pegadas y su brillo.
+    return mix(pluck(hz(penta(5)), 0.35, 1.3, 0.18, 0.7), (pluck(hz(penta(8)), 0.45, 1.3, 0.25, 0.8), 0.07),
+               (bell(hz(penta(13)), 0.4, 0.2, 0.18), 0.09))
+
+
+def sfx_circle(v):
+    # Sube, da la vuelta y cierra en la misma nota.
+    steps = [5, 7, 9, 10, 9, 7, 10]
+    return room(mix(arp(steps, 0.065, 0.7, bright=1.2, decay=0.4), (gong(392, 1.1, 0.45, 0.5), 0.39),
+                    (bell(hz(penta(15)), 0.9, 0.35, 0.4), 0.39)), 0.12, 0.15)
+
+
+def sfx_counter(v):
+    return room(mix(whoosh(0.11, 6000, 900, 0.5, seed=309), (dagu(150, 0.25, 0.9, 0.9, 0.07), 0.08),
+                    (bell(2349, 0.45, 0.45, 0.16, 2.76, 2), 0.09)), 0.08, 0.1)
+
+
+def sfx_technique(v):
+    # Remate de cada camino: garra del tigre, colmillo de la serpiente, ala de la grulla.
+    if v == 0:
+        return room(mix(growl(95, 0.45, 0.6, seed=310, bright=1500), (dagu(70, 0.7, 1, 1, 0.22), 0.12),
+                        *[(whoosh(0.1, 900, 5000, 0.5, seed=311 + i), 0.05 + 0.05 * i) for i in range(3)],
+                        (cymbal(0.6, 0.45, 0.18, seed=314), 0.13)), 0.12, 0.14)
+    if v == 1:
+        rattle = mix(*[(slap(0.02, 4500, 11000, 0.25 + 0.03 * i, seed=320 + i), 0.022 * i) for i in range(9)])
+        return room(mix(rattle, (whoosh(0.09, 1500, 9000, 0.6, seed=330), 0.17), (thump(95, 0.25, 1), 0.24),
+                        (pluck(hz(penta(4)), 0.6, 1.5, 0.3, 0.7), 0.24), (pluck(hz(penta(9)) * 1.01, 0.5, 1.5, 0.25, 0.5), 0.27)), 0.1, 0.12)
+    flaps = [(whoosh(0.15, 500, 2600, 0.5 + 0.12 * i, seed=340 + i), 0.09 * i) for i in range(3)]
+    return room(mix(*flaps, (dizi(hz(penta(12)), 0.6, amp=0.5, glide=0.12), 0.2), (dagu(105, 0.4, 0.8, 0.8, 0.13), 0.27),
+                    (bell(hz(penta(17)), 0.9, 0.3, 0.35), 0.29)), 0.12, 0.15)
+
+
+def sfx_flow_max(v):
+    roll = [(dagu(125 + 7 * i, 0.16, 0.3 + 0.1 * i, 0.5, 0.06), 0.055 * i) for i in range(5)]
+    return room(mix(*roll, (arp([7, 9, 10, 12, 14], 0.045, 0.7, bright=1.3, decay=0.4), 0.2),
+                    (cymbal(0.7, 0.3, 0.22, seed=350), 0.38), (bell(hz(penta(15)), 0.8, 0.3, 0.35), 0.42)), 0.1, 0.12)
+
+
+def sfx_scale_shed(v):
+    r = np.random.default_rng(351)
+    bits = [(woodblock(1500 + 900 * r.random(), 0.07, 0.6 - 0.09 * i, 0.012), 0.1 + 0.055 * i) for i in range(5)]
+    return mix(slap(0.05, 1200, 5000, 0.8, seed=352), (bell(1318, 0.4, 0.35, 0.13, 2.4, 2), 0.01), *bits)
+
+
+def sfx_scales_regrow(v):
+    return mix(*[(woodblock(700 + 140 * i, 0.06, 0.45 + 0.08 * i, 0.014), 0.05 * i) for i in range(6)],
+               (gong(262, 0.7, 0.4, 0.3), 0.28))
+
+
+def sfx_jade_stolen(v):
+    return mix(*[(bell(2700 - 260 * i, 0.22, 0.5, 0.07, 1.41, 1.5), 0.055 * i) for i in range(4)],
+               (whoosh(0.18, 1000, 6000, 0.4, seed=354), 0.16))
+
+
+def sfx_jade_spend(v):
+    return mix(bell(2100, 0.3, 0.5, 0.1, 1.41, 1.4), (bell(2520, 0.3, 0.5, 0.1, 1.41, 1.4), 0.075),
+               (woodblock(620, 0.1, 0.6, 0.03), 0.17), (pluck(hz(penta(9)), 0.6, 1.1, 0.35, 0.6), 0.2))
+
+
+def sfx_thorns(v):
+    return mix(*[(slap(0.02, 3000, 9000, 0.7, seed=356 + i), 0.03 * i) for i in range(3)], (thump(105, 0.18, 0.7), 0.03),
+               (pluck(hz(penta(6)) * 1.03, 0.25, 1.6, 0.08, 0.4), 0.03))
+
+
+def sfx_player_broken(v):
+    return room(mix(dagu(66, 0.6, 1, 0.9, 0.2), lp(woodblock(280, 0.2, 0.9, 0.05), 1800),
+                    *[(pluck(hz(penta(5 - 2 * i)) * 0.98, 0.5, 0.7, 0.22, 0.5), 0.1 + 0.1 * i) for i in range(3)]), 0.1, 0.12)
+
+
+def sfx_trial_failed(v):
+    return mix(pluck(hz(penta(4)), 0.4, 0.6, 0.2, 0.6), (pluck(hz(penta(2)), 0.6, 0.6, 0.3, 0.6), 0.14),
+               (lp(woodblock(360, 0.12, 0.5, 0.035), 1600), 0.14))
+
+
+def sfx_guard_bypass(v):
+    return mix(whoosh(0.22, 5000, 700, 0.6, seed=360, q=2.2), (pluck(hz(penta(3)) * 0.98, 0.25, 0.8, 0.1, 0.45), 0.14))
+
+
+def sfx_chest_open(v):
+    # Se agacha (cuero y madera), cede la traba y sale la luz.
+    creak = lp(mix(*[(woodblock(210 + 22 * i, 0.09, 0.35 + 0.05 * i, 0.03), 0.07 * i) for i in range(6)]), 1500)
+    return room(mix(creak, (bell(1180, 0.2, 0.5, 0.05, 1.41, 2), 0.47), (woodblock(330, 0.2, 0.9, 0.05), 0.5),
+                    (arp([5, 7, 9, 12, 14], 0.05, 0.9, bright=1.2, decay=0.5), 0.55)), 0.1, 0.14)
+
+
+def sfx_enemy_flee(v):
+    steps = [(woodblock(760 - 40 * i, 0.05, 0.6 - 0.08 * i, 0.012), 0.075 * i) for i in range(6)]
+    return mix(*steps, (whoosh(0.4, 700, 4000, 0.45, seed=361), 0.08))
+
+
 SFX = {  # id: (generador, variantes)
+    'parry': (sfx_parry, 1), 'enemy_react': (sfx_enemy_react, 1), 'enemy_heal': (sfx_enemy_heal, 1),
+    'enemy_rage': (sfx_enemy_rage, 1), 'calm': (sfx_calm, 1), 'breath_drain': (sfx_breath_drain, 1),
+    'hand_freeze': (sfx_hand_freeze, 1), 'chain': (sfx_chain, 1), 'circle': (sfx_circle, 1),
+    'counter': (sfx_counter, 1), 'technique': (sfx_technique, 3), 'flow_max': (sfx_flow_max, 1),
+    'scale_shed': (sfx_scale_shed, 1), 'scales_regrow': (sfx_scales_regrow, 1),
+    'jade_stolen': (sfx_jade_stolen, 1), 'jade_spend': (sfx_jade_spend, 1), 'thorns': (sfx_thorns, 1),
+    'player_broken': (sfx_player_broken, 1), 'trial_failed': (sfx_trial_failed, 1),
+    'guard_bypass': (sfx_guard_bypass, 1), 'enemy_flee': (sfx_enemy_flee, 1), 'chest_open': (sfx_chest_open, 1),
     'card_deal': (sfx_card_deal, 3), 'card_select': (sfx_card_select, 1),
     'card_deny': (sfx_card_deny, 1), 'card_play': (sfx_card_play, 1),
     'hit_light': (sfx_hit_light, 3), 'hit_heavy': (sfx_hit_heavy, 2),
@@ -794,14 +934,24 @@ def _one_track(mid):
         write_music(mid + '_flow', flow, .85)
 
 
+def _one_ambience(aid):
+    import ambience
+    # Ruido suave: con poca calidad alcanza y pesa la mitad.
+    write_music(aid, ambience.AMBIENCES[aid](), .9)
+
+
 def make_music(only=None):
     """Las pistas: partitura en music_score.py, sonido en music_synth.py."""
     from music_score import SCORES
     os.makedirs(MUSIC_DIR, exist_ok=True)
+    from ambience import AMBIENCES
     ids = [m for m in SCORES if not only or m in only]
+    ambs = [a for a in AMBIENCES if not only or a in only]
     # Cada pista es independiente: de a cuatro procesos.
-    with ProcessPoolExecutor(max_workers=min(4, max(1, len(ids)))) as pool:
-        list(pool.map(_one_track, ids))
+    with ProcessPoolExecutor(max_workers=min(4, max(1, len(ids) + len(ambs)))) as pool:
+        jobs = [pool.submit(_one_track, i) for i in ids] + [pool.submit(_one_ambience, a) for a in ambs]
+        for j in jobs:
+            j.result()
     for kind in ('victory', 'defeat', 'run_won'):
         name = f'jingle_{kind}'
         if only and name not in only:

@@ -15,14 +15,28 @@ import '../delivery/audio/game_audio.dart';
 /// soportadas; lo que no está en el bundle simplemente no suena.
 class SoloudAudio implements GameAudio {
   SoloudAudio._(this._prefs, this._sfxPaths, this._musicPaths)
-      : sfxOn = _prefs.getBool(_sfxKey) ?? true,
-        musicOn = _prefs.getBool(_musicKey) ?? true;
+      : _volumes = savedVolumes(_prefs);
 
-  static const _sfxKey = 'long_breath.sfxOn';
-  static const _musicKey = 'long_breath.musicOn';
+  static String _volumeKey(AudioBus b) => 'long_breath.volume.${b.name}';
+
+  /// Los volúmenes guardados. Antes solo se podía prender o apagar: lo que
+  /// estaba apagado arranca en 0.
+  static Map<AudioBus, double> savedVolumes(SharedPreferences prefs) => {
+        for (final b in AudioBus.values)
+          b: prefs.getDouble(_volumeKey(b)) ??
+              ((prefs.getBool(b == AudioBus.sfx
+                          ? 'long_breath.sfxOn'
+                          : 'long_breath.musicOn') ??
+                      true)
+                  ? 1.0
+                  : 0.0),
+      };
+
   static const _exts = ['.wav', '.ogg', '.mp3', '.flac'];
   static const _musicVolume = 0.35;
   static const _duckedVolume = 0.12;
+  static const _ambienceVolume = 0.5;
+  static const _softAmbience = 0.22;
   static const _fade = Duration(milliseconds: 600);
 
   /// Golpes que hacen lugar en la música.
@@ -32,6 +46,9 @@ class SoloudAudio implements GameAudio {
     Sfx.enemyDeath,
     Sfx.phaseTwo,
     Sfx.bellToll,
+    Sfx.parry,
+    Sfx.technique,
+    Sfx.playerBroken,
   };
 
   /// Un solo archivo pero suenan seguido: cambian apenas de tono.
@@ -46,6 +63,10 @@ class SoloudAudio implements GameAudio {
     Sfx.stanceChange,
     Sfx.tap,
     Sfx.uiButton,
+    Sfx.chain,
+    Sfx.counter,
+    Sfx.enemyReact,
+    Sfx.thorns,
   };
 
   final SharedPreferences _prefs;
@@ -68,10 +89,19 @@ class SoloudAudio implements GameAudio {
   bool _asleep = false;
   SoundHandle? _jingleHandle;
 
+  Ambience? _ambience;
+  bool _ambienceSoft = false;
+  AudioSource? _ambienceSource;
+  SoundHandle? _ambienceHandle;
+  int _ambienceRequest = 0;
+
+  final Map<AudioBus, double> _volumes;
+
   @override
-  bool sfxOn;
-  @override
-  bool musicOn;
+  double volumeOf(AudioBus bus) => _volumes[bus]!;
+
+  /// El oído no es lineal: al cuadrado, la mitad de la barra suena a la mitad.
+  double _gain(AudioBus bus) => _volumes[bus]! * _volumes[bus]!;
 
   /// Prepara la sesión de audio y precarga los efectos presentes.
   static Future<SoloudAudio> create() async {
@@ -114,14 +144,15 @@ class SoloudAudio implements GameAudio {
 
   @override
   void play(Sfx sfx, {int? variant}) {
-    if (!sfxOn) return;
+    final gain = _gain(AudioBus.sfx);
+    if (gain == 0) return;
     final n = sfx.variants;
     final name = n == 1 ? sfx.id : '${sfx.id}_${(variant ?? _rnd.nextInt(n)) % n + 1}';
     // Si faltan variantes, cae al archivo sin número.
     final source = _sfx[name] ?? _sfx[sfx.id];
     if (source == null) return;
     _guard(() {
-      final h = _soloud.play(source, volume: sfx.volume);
+      final h = _soloud.play(source, volume: sfx.volume * gain);
       // Los que se repiten mucho varían un poco el tono para no sonar a máquina.
       // Las notas (forma y cadena) y los de una sola vez van afinados.
       final spread = variant != null
@@ -142,9 +173,10 @@ class SoloudAudio implements GameAudio {
   @override
   void voice(String enemyId) {
     final source = _sfx['enemy_$enemyId'];
-    if (!sfxOn || source == null) return;
+    final gain = _gain(AudioBus.sfx);
+    if (gain == 0 || source == null) return;
     _guard(() {
-      final h = _soloud.play(source, volume: 0.7);
+      final h = _soloud.play(source, volume: 0.7 * gain);
       _soloud.setRelativePlaySpeed(h, 0.96 + _rnd.nextDouble() * 0.08);
     });
   }
@@ -154,7 +186,7 @@ class SoloudAudio implements GameAudio {
     if (_track == track) return;
     _track = track;
     _level = 0;
-    if (musicOn) _startTrack();
+    if (_gain(AudioBus.music) > 0) _startTrack();
   }
 
   @override
@@ -171,7 +203,8 @@ class SoloudAudio implements GameAudio {
   }
 
   double get _baseVolume =>
-      _jingleHandle == null ? _musicVolume : _duckedVolume;
+      (_jingleHandle == null ? _musicVolume : _duckedVolume) *
+      _gain(AudioBus.music);
   double get _flowVolume => _baseVolume * _level;
 
   /// Lleva las dos capas a su volumen.
@@ -186,9 +219,9 @@ class SoloudAudio implements GameAudio {
     if (_jingleHandle != null || _trackHandle == null) return;
     _guard(() {
       const down = Duration(milliseconds: 40);
-      _soloud.fadeVolume(_trackHandle!, _musicVolume * 0.5, down);
+      _soloud.fadeVolume(_trackHandle!, _baseVolume * 0.5, down);
       if (_flowHandle case final h?) {
-        _soloud.fadeVolume(h, _musicVolume * _level * 0.5, down);
+        _soloud.fadeVolume(h, _flowVolume * 0.5, down);
       }
     });
     _dipBack?.cancel();
@@ -228,7 +261,7 @@ class SoloudAudio implements GameAudio {
       if (_musicPaths['${track!.id}_flow'] case final layer?) {
         loaded.add(await _soloud.loadAsset(layer, mode: LoadMode.disk));
       }
-      if (request != _request || !musicOn) {
+      if (request != _request || _gain(AudioBus.music) == 0) {
         for (final s in loaded) {
           await _soloud.disposeSource(s);
         }
@@ -261,11 +294,12 @@ class SoloudAudio implements GameAudio {
   @override
   void jingle(Music track) {
     final path = _musicPaths[track.id];
-    if (!musicOn || path == null) return;
+    final gain = _gain(AudioBus.music);
+    if (gain == 0 || path == null) return;
     () async {
       try {
         final source = await _soloud.loadAsset(path, mode: LoadMode.disk);
-        final h = _soloud.play(source, volume: 0.8);
+        final h = _soloud.play(source, volume: 0.8 * gain);
         _jingleHandle = h;
         _dipBack?.cancel();
         _settle(const Duration(milliseconds: 300));
@@ -288,30 +322,96 @@ class SoloudAudio implements GameAudio {
     _startTrack();
   }
 
+  double get _ambienceLevel =>
+      (_ambienceSoft ? _softAmbience : _ambienceVolume) *
+      _gain(AudioBus.ambience);
+
   @override
-  Future<void> setSfxOn(bool on) async {
-    sfxOn = on;
-    await _prefs.setBool(_sfxKey, on);
+  void ambience(Ambience? ambience, {bool soft = false}) {
+    if (_ambience == ambience && _ambienceSoft == soft) return;
+    final same = _ambience == ambience;
+    _ambience = ambience;
+    _ambienceSoft = soft;
+    if (!same) {
+      _startAmbience();
+    } else if (_ambienceHandle case final h?) {
+      _guard(() => _soloud.fadeVolume(
+          h, _ambienceLevel, const Duration(milliseconds: 1200)));
+    }
+  }
+
+  Future<void> _startAmbience() async {
+    final request = ++_ambienceRequest;
+    const fade = Duration(milliseconds: 1500);
+    final old = _ambienceHandle, oldSource = _ambienceSource;
+    _ambienceHandle = null;
+    _ambienceSource = null;
+    if (old != null && oldSource != null) {
+      _guard(() {
+        _soloud.fadeVolume(old, 0, fade);
+        _soloud.scheduleStop(old, fade);
+      });
+      Future.delayed(fade + const Duration(milliseconds: 100),
+          () => _guard(() => _soloud.disposeSource(oldSource)));
+    }
+    final path = _musicPaths[_ambience?.id];
+    if (path == null || _gain(AudioBus.ambience) == 0) return;
+    try {
+      final source = await _soloud.loadAsset(path, mode: LoadMode.disk);
+      if (request != _ambienceRequest) {
+        await _soloud.disposeSource(source);
+        return;
+      }
+      final h = _soloud.play(source, volume: 0, looping: true, paused: _asleep);
+      _soloud.setProtectVoice(h, true);
+      _ambienceSource = source;
+      _ambienceHandle = h;
+      _soloud.fadeVolume(h, _ambienceLevel, fade);
+    } catch (e) {
+      debugPrint('audio: $e');
+    }
   }
 
   @override
-  Future<void> setMusicOn(bool on) async {
-    musicOn = on;
-    await _prefs.setBool(_musicKey, on);
-    if (on) {
-      _startTrack();
-    } else {
-      final track = _track;
-      _track = null;
-      await _startTrack();
-      _track = track;
+  Future<void> setVolume(AudioBus bus, double volume) async {
+    final was = _volumes[bus]!;
+    _volumes[bus] = volume.clamp(0.0, 1.0);
+    const quick = Duration(milliseconds: 120);
+    // En 0 se detiene del todo (no gasta batería) y al subir vuelve a arrancar.
+    final flips = (was == 0) != (volume <= 0);
+    switch (bus) {
+      case AudioBus.music when flips:
+        if (volume > 0) {
+          _startTrack();
+        } else {
+          final track = _track;
+          _track = null;
+          _startTrack();
+          _track = track;
+        }
+      case AudioBus.music:
+        _settle(quick);
+      case AudioBus.ambience when flips:
+        _startAmbience();
+      case AudioBus.ambience:
+        if (_ambienceHandle case final h?) {
+          _guard(() => _soloud.fadeVolume(h, _ambienceLevel, quick));
+        }
+      case AudioBus.sfx:
+        break;
     }
+    await _prefs.setDouble(_volumeKey(bus), _volumes[bus]!);
   }
 
   void _sleep(bool on) {
     if (_asleep == on) return;
     _asleep = on;
-    for (final h in [?_trackHandle, ?_flowHandle, ?_jingleHandle]) {
+    for (final h in [
+      ?_trackHandle,
+      ?_flowHandle,
+      ?_jingleHandle,
+      ?_ambienceHandle,
+    ]) {
       _guard(() => _soloud.setPause(h, on));
     }
   }

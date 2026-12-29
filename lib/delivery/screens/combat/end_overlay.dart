@@ -648,7 +648,7 @@ class _PauseButton extends ConsumerWidget {
       context: context,
       backgroundColor: Palette.surface,
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -691,6 +691,12 @@ class _PauseButton extends ConsumerWidget {
                 ),
                 icon: const Icon(Icons.menu_book_rounded),
                 label: Text(t.pauseHowTo),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => showOptions(ctx),
+                icon: const Icon(Icons.tune_rounded),
+                label: Text(t.options),
               ),
               const SizedBox(height: 8),
               if (lesson == null) ...[

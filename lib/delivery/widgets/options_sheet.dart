@@ -18,19 +18,22 @@ class OptionsButton extends StatelessWidget {
     visualDensity: VisualDensity.compact,
     color: Palette.text,
     icon: const Icon(Icons.tune_rounded, size: 24),
-    onPressed: () => showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Palette.bg,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => const _OptionsSheet(),
-    ),
+    onPressed: () => showOptions(context),
   );
 }
 
-/// Sonido, música, movimiento y vibración. Todo se recuerda entre sesiones y
+/// Abre Opciones: desde el inicio, la escuela, el mapa y la pausa del combate.
+Future<void> showOptions(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  backgroundColor: Palette.bg,
+  isScrollControlled: true,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  ),
+  builder: (_) => const _OptionsSheet(),
+);
+
+/// Volúmenes, movimiento y vibración. Todo se recuerda entre sesiones y
 /// vale para las tres partidas.
 class _OptionsSheet extends ConsumerStatefulWidget {
   const _OptionsSheet();
@@ -72,29 +75,44 @@ class _OptionsSheetState extends ConsumerState<_OptionsSheet> {
             Text(
               t.options,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, fontFamily: Fonts.display, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: 20,
+                fontFamily: Fonts.display,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 14),
-            _Switch(
-              icon: Icons.volume_up_rounded,
-              label: t.soundEffects,
-              on: audio.sfxOn,
-              onChanged: (v) async {
-                await audio.setSfxOn(v);
-                if (v) _tick();
-                setState(() {});
-              },
-            ),
-            _Switch(
-              icon: Icons.music_note_rounded,
-              label: t.music,
-              on: audio.musicOn,
-              onChanged: (v) async {
-                await audio.setMusicOn(v);
-                _tick();
-                setState(() {});
-              },
-            ),
+            for (final (bus, icon, off, label) in [
+              (
+                AudioBus.music,
+                Icons.music_note_rounded,
+                Icons.music_off_rounded,
+                t.music,
+              ),
+              (
+                AudioBus.ambience,
+                Icons.forest_rounded,
+                Icons.forest_outlined,
+                t.ambience,
+              ),
+              (
+                AudioBus.sfx,
+                Icons.volume_up_rounded,
+                Icons.volume_off_rounded,
+                t.soundEffects,
+              ),
+            ])
+              _Volume(
+                icon: icon,
+                offIcon: off,
+                label: label,
+                value: audio.volumeOf(bus),
+                onChanged: (v) {
+                  audio.setVolume(bus, v);
+                  _tick();
+                  setState(() {});
+                },
+              ),
             _Switch(
               icon: Icons.vibration_rounded,
               label: t.vibration,
@@ -139,6 +157,86 @@ class _OptionsSheetState extends ConsumerState<_OptionsSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Una barra de volumen. Tocar el ícono silencia y vuelve a donde estaba.
+class _Volume extends StatefulWidget {
+  const _Volume({
+    required this.icon,
+    required this.offIcon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon, offIcon;
+  final String label;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_Volume> createState() => _VolumeState();
+}
+
+class _VolumeState extends State<_Volume> {
+  double _before = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = widget.value;
+    final on = v > 0;
+    return Row(
+      children: [
+        Transform.translate(
+          offset: const Offset(-12, 0),
+          child: IconButton(
+            tooltip: widget.label,
+            icon: Icon(
+              on ? widget.icon : widget.offIcon,
+              color: on ? Palette.lacquer : Palette.textDim,
+              size: 24,
+            ),
+            onPressed: () {
+              if (on) _before = v;
+              widget.onChanged(on ? 0 : _before);
+            },
+          ),
+        ),
+        // Alineada con las filas de abajo pese al área de toque del ícono.
+        Transform.translate(
+          offset: const Offset(-12, 0),
+          child: SizedBox(
+            width: 104,
+            child: Text(
+              widget.label,
+              style: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: SliderTheme(
+            data: SliderTheme.of(
+              context,
+            ).copyWith(tickMarkShape: SliderTickMarkShape.noTickMark),
+            child: Slider(
+              value: v,
+              divisions: 10,
+              activeColor: Palette.lacquer,
+              inactiveColor: Palette.line,
+              semanticFormatterCallback: (x) =>
+                  '${widget.label} ${(x * 100).round()} %',
+              onChanged: (x) {
+                if (x != v) widget.onChanged(x);
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

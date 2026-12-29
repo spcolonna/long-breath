@@ -169,7 +169,7 @@ class _MerchantScreenState extends ConsumerState<MerchantScreen> {
 
   void _celebrate(_Item i) {
     Haptics.heavyImpact();
-    ref.read(audioProvider).play(Sfx.rewardTake);
+    ref.read(audioProvider).play(Sfx.jadeSpend);
     setState(() {
       _bought.add(i);
       _spent = _price(i);

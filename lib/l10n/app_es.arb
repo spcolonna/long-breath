@@ -858,7 +858,8 @@
     }
   },
   "fightStart": "¡En guardia!",
-  "soundEffects": "Efectos de sonido",
+  "soundEffects": "Efectos",
+  "ambience": "Ambiente",
   "music": "Música",
   "options": "Opciones",
   "vibration": "Vibración",

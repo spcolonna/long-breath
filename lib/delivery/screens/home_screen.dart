@@ -51,7 +51,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _introShown = true;
-    ref.read(audioProvider).music(Music.menu);
+    ref.read(audioProvider)
+      ..music(Music.menu)
+      ..ambience(null);
   }
 
   @override

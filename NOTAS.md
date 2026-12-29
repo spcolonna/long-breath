@@ -477,3 +477,10 @@ macOS no tiene `timeout`.
 - Mano: descarte escalonado, giro suave al elegir. Vida y Estructura del rival bajan contando.
 - Movimiento reducido: héroe y rival ya no embisten. Rendimiento: `RepaintBoundary` en los dos, y la arena se duerme detrás del cierre.
 - Tests: `strike_timing_test` y largo de las capas en `audio_assets_test`. Visto en el simulador: entrada, golpe y turno del rival. **Pendiente en el teléfono:** oír la música (Claude no puede escucharla), ráfaga, desvío, remate de jefe y salida del combate.
+
+## Ambiente, volúmenes y sonidos propios (29/12)
+- **Ambiente por etapa** (`Ambience.of`, `tool/ambience.py`): bosque (hojas, arroyo, pájaros), monasterio (viento, campanillas del alero, campana lejos) y cumbre (ráfagas, hielo, halcón). Loops de 48 s, 0,46 MB cada uno, −26 LUFS. En el mapa a 0,5 y en la pelea a 0,22; en menú, escuela y lecciones no hay.
+- **Volúmenes** de música, ambiente y efectos por separado (`GameAudio.setVolume`, claves `long_breath.volume.*`; reemplazan a `sfxOn`/`musicOn`, que solo se leen para respetar a quien los tenía apagados). Curva al cuadrado. En 0 la pista se detiene. **Opciones ahora también se abre en el mapa (⋮) y en la pausa del combate**.
+- **22 sonidos nuevos** para momentos que usaban uno prestado o no sonaban: parry, reacción, contragolpe, cadena, círculo, remate de cada camino, Flujo al máximo, helada, robo de Aliento, espinas, furia, cura del rival, escamas, quiebre propio, prueba fallida, guardia esquivada, jade robado/gastado, huida y cofre. El momento firma del jefe suena según lo que hace. Lo que deja un golpe suena 130–260 ms después, no encima.
+- **Error corregido:** al vaciarse el Flujo, el medidor pedía una sombra de radio negativo y en debug la arena se rompía unos cuadros (`test/flow_gauge_test.dart`).
+- Visto en el simulador (grabado): ráfaga, parry, técnica, cambio de fase, remate del jefe final, salida y cofre. **Pendiente:** oírlo en el teléfono. La IPA +14 no trae nada desde el 22/12.

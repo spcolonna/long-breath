@@ -87,7 +87,7 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
     if (!mounted || _open || _opening) return;
     Haptics.mediumImpact();
     final audio = ref.read(audioProvider);
-    audio.play(Sfx.rewardFlip);
+    audio.play(Sfx.chestOpen);
     setState(() => _opening = true);
     _after(_ChestState.openMs - 120, () {
       Haptics.heavyImpact();
