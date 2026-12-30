@@ -99,7 +99,7 @@ A kung fu roguelike card game (in Spanish). Climb a three-stage mountain fightin
 5. **Compilar:**
 
    ```bash
-   flutter build ipa --release
+   tool/build_ipa.sh
    ```
 
    Deja `build/ios/ipa/long_breath.ipa`. Si falla la firma, abrí `build/ios/archive/Runner.xcarchive` (Xcode → Organizer) y usá **Distribute App → App Store Connect → Upload**, que arregla la firma con tu sesión.
