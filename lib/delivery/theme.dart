@@ -121,7 +121,12 @@ ThemeData buildTheme() {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         elevation: 2,
         shadowColor: Palette.text.withValues(alpha: 0.25),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: Fonts.body,
+          fontFamilyFallback: Fonts.fallback,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
       ).copyWith(foregroundBuilder: pressedContent),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -129,7 +134,12 @@ ThemeData buildTheme() {
         backgroundColor: Palette.surface.withValues(alpha: 0.88),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: Fonts.body,
+          fontFamilyFallback: Fonts.fallback,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
       ).copyWith(foregroundBuilder: pressedContent),
     ),
     elevatedButtonTheme: const ElevatedButtonThemeData(
@@ -169,6 +179,18 @@ class GameScrollBehavior extends MaterialScrollBehavior {
 }
 
 /// Envuelve toda la app con el degradado de fondo (y barra de estado oscura).
+/// Hasta cuánto sigue el juego a la letra agrandada del sistema. Las cartas y
+/// el combate son un tablero de tamaño fijo: más de esto se sale de lugar.
+/// En pantallas bajas (iPhone SE) no sobra alto para agrandar.
+double maxTextScale(Size screen) => screen.height < 740 ? 1.0 : 1.15;
+
+/// Tope de letra ([maxTextScale]) para todo lo que cuelga de [child].
+Widget capTextScale(BuildContext context, Widget child) =>
+    MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxTextScale(MediaQuery.sizeOf(context)),
+      child: child,
+    );
+
 Widget backdrop(BuildContext context, Widget? child) =>
     AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,

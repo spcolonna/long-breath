@@ -217,22 +217,22 @@ class _EnemyStage extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(
-                        // Con dos en escena el nombre se achica para entrar
-                        // entero.
+                        // El nombre se achica para entrar entero.
                         child: Builder(
                           builder: (_) {
                             final name = Text(
                               ref.foe(context, def.id),
-                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: Palette.onColor,
                               ),
                             );
-                            return slot.pair
-                                ? FittedBox(fit: BoxFit.scaleDown, child: name)
-                                : name;
+                            return FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: name,
+                            );
                           },
                         ),
                       ),
@@ -900,7 +900,7 @@ class _AskPill extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                maxLines: compact ? 2 : 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 10.5,
@@ -965,8 +965,15 @@ class _IntentBubble extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final text = ref.watch(textProvider);
-    final (IconData icon, String title, String detail) =
+    final (IconData icon, String title, String full) =
         _intentSummary(t, text, iv);
+    // Angosto: «Guardia 12 · solo Puño» en vez de la frase entera.
+    final detail = compact &&
+            !iv.hidden &&
+            iv.intent.kind == IntentKind.guard &&
+            iv.guardBlocks != null
+        ? t.guardOnlyChip(iv.intent.value, t.typeLabel(iv.guardBlocks!))
+        : full;
     final extras = _intentExtras(t, iv);
     final color = iv.skipped
         ? Palette.textDim
@@ -1043,31 +1050,37 @@ class _IntentBubble extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: compact ? 13 : 14.5,
-                        height: compact ? 1.15 : null,
-                        fontWeight: FontWeight.w700,
-                        decoration: iv.skipped
-                            ? TextDecoration.lineThrough
-                            : null,
+                    // La altura del ataque va al final del nombre: se achica, no
+                    // se corta, porque decide con qué se desvía.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: compact ? 13 : 14.5,
+                          height: compact ? 1.15 : null,
+                          fontWeight: FontWeight.w700,
+                          decoration: iv.skipped
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
                       ),
                     ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(
-                          child: Text(
-                            iv.skipped ? t.losesAction : detail,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: iv.skipped ? Palette.gold : Palette.lacquer,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              iv.skipped ? t.losesAction : detail,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: iv.skipped ? Palette.gold : Palette.lacquer,
+                              ),
                             ),
                           ),
                         ),

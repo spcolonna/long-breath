@@ -527,6 +527,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                             style: TextButton.styleFrom(
                               foregroundColor: Palette.text,
                               textStyle: const TextStyle(
+                                fontFamily: Fonts.body,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                               ),

@@ -148,7 +148,7 @@ class LongBreathApp extends ConsumerWidget {
         scrollBehavior: const GameScrollBehavior(),
         routerConfig: _router,
         builder: (context, child) =>
-            MotionScope(child: backdrop(context, child)),
+            MotionScope(child: capTextScale(context, backdrop(context, child))),
         supportedLocales: locales,
         localizationsDelegates: delegates,
         // Idioma del dispositivo si está soportado; si no, español.

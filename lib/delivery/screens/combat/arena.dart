@@ -102,6 +102,7 @@ class _Arena extends StatelessWidget {
     final top = MediaQueryData.fromView(View.of(context)).padding.top;
     return LayoutBuilder(
       builder: (context, box) {
+        final low = MediaQuery.sizeOf(context).height < 740;
         final heroH = math.min(box.maxHeight * 0.62, box.maxWidth * 0.54);
         final heroW = heroH * 2 / 3;
         final heroLeft = -heroW * 0.12;
@@ -169,7 +170,13 @@ class _Arena extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(heroW * 0.8, 8, 16, 16),
+            // Arriba quedan libres los renglones del turno, la sala y la altura.
+            padding: EdgeInsets.fromLTRB(
+              heroW * 0.8,
+              (trial.shown && slots.length == 1 ? 38 : 10) + (low ? 0 : 6),
+              16,
+              16,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -253,32 +260,43 @@ class _Arena extends StatelessWidget {
           // globo de ayuda no quede tapado por el héroe ni el rival.
           Positioned(
             left: 12,
-            top: 8,
+            top: 4,
+            // El botón de pausa.
+            right: 64,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TutorialAnchor(
-                  id: 'turn',
-                  child: Bounce(
-                    trigger: turn,
-                    child: _Chip(
-                      icon: Icons.hourglass_bottom,
-                      text: t.turn(turn),
-                      color: Palette.text,
+                // La sala va al lado del turno: abajo taparía lo que hará el
+                // rival.
+                Row(
+                  children: [
+                    TutorialAnchor(
+                      id: 'turn',
+                      child: Bounce(
+                        trigger: turn,
+                        child: _Chip(
+                          icon: Icons.hourglass_bottom,
+                          text: t.turn(turn),
+                          color: Palette.text,
+                        ),
+                      ),
                     ),
-                  ),
+                    if (trial.shown)
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: TrialChip(trial: trial, bellIn: bellIn),
+                        ),
+                      ),
+                  ],
                 ),
                 if (room != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 2),
                   _Chip(
                     icon: Icons.landscape_rounded,
                     text: room!,
                     color: Palette.text,
                   ),
-                ],
-                if (trial.shown) ...[
-                  const SizedBox(height: 6),
-                  TrialChip(trial: trial, bellIn: bellIn),
                 ],
                 if (style != null) ...[
                   const SizedBox(height: 6),

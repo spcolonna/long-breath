@@ -128,6 +128,7 @@ class _ActionBar extends ConsumerWidget {
                 onPressed: busy ? null : ctl.endTurnPressed,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 52),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   side: BorderSide(
                     color: Palette.gold.withValues(alpha: busy ? 0.3 : 0.9),
                     width: 1.5,
@@ -140,7 +141,10 @@ class _ActionBar extends ConsumerWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                child: Text(t.endTurn, maxLines: 1),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(t.endTurn, maxLines: 1),
+                ),
               ),
             ),
           ),
@@ -349,7 +353,8 @@ class _StyleChipState extends ConsumerState<_StyleChip> {
         ref.watch(runControllerProvider)?.awakenings ?? const <String>[];
     final aw = balance.awakeningsEffect(awakenings);
     final color = styleColor(widget.style);
-    // El chip muestra la pasiva propia del camino (con sus despertares).
+    // El chip es solo el sello, para no tapar el globo del rival; la pasiva
+    // propia del camino (con sus despertares) encabeza la ayuda.
     final edge = stats.firstStrike > 0
         ? t.styleChipFirstStrike(stats.hanzi, stats.firstStrike + aw.firstStrike)
         : stats.chain > 0
@@ -369,7 +374,7 @@ class _StyleChipState extends ConsumerState<_StyleChip> {
           onTap: _toggle,
           child: Bounce(
             trigger: _open,
-            child: _Chip(icon: Icons.info_outline, text: edge, color: color),
+            child: _Chip(icon: Icons.info_outline, text: stats.hanzi, color: color),
           ),
         ),
         AnimatedSize(
@@ -395,6 +400,15 @@ class _StyleChipState extends ConsumerState<_StyleChip> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text(
+                          edge,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: color,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
                         Text(
                           t.styleBenefit(widget.style),
                           style: const TextStyle(
@@ -462,13 +476,15 @@ class _Chip extends StatelessWidget {
       children: [
         GameIcon(icon, size: 13, color: color),
         const SizedBox(width: 4),
-        // En columnas angostas (enemigo) el texto se corta en vez de desbordar.
+        // En columnas angostas (enemigo) el texto se achica para entrar entero.
         Flexible(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: color),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              maxLines: 1,
+              style: TextStyle(fontSize: 11, color: color),
+            ),
           ),
         ),
       ],

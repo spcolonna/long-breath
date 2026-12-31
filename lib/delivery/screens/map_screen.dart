@@ -69,9 +69,12 @@ class MapScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Column(
           children: [
-            Text(
-              '${ref.watch(textProvider).stage(data.balance.stages[run.stage].id)} · ${data.balance.stages[run.stage].hanzi}',
-              style: const TextStyle(fontSize: 18),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${ref.watch(textProvider).stage(data.balance.stages[run.stage].id)} · ${data.balance.stages[run.stage].hanzi}',
+                style: const TextStyle(fontSize: 18),
+              ),
             ),
             Text.rich(
               TextSpan(
@@ -1157,6 +1160,7 @@ class _PickCard extends ConsumerWidget {
                 minimumSize: const Size(64, 48),
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 textStyle: const TextStyle(
+                  fontFamily: Fonts.body,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),

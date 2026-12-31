@@ -107,10 +107,11 @@ class _TalismanChoiceState extends ConsumerState<TalismanChoice> {
     final t = AppLocalizations.of(context);
     final data = ref.watch(dataProvider);
     final text = ref.watch(textProvider);
+    final low = MediaQuery.sizeOf(context).height < 740;
     return Column(
       children: [
         ?widget.top,
-        const SizedBox(height: 24),
+        SizedBox(height: low ? 4 : 24),
         PaperPanel(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -125,48 +126,60 @@ class _TalismanChoiceState extends ConsumerState<TalismanChoice> {
             ],
           ),
         ),
-        const Spacer(),
-        for (final (i, id) in widget.options.indexed)
-          StaggerIn(
-            index: i,
-            delay: const Duration(milliseconds: 150),
-            step: const Duration(milliseconds: 160),
-            rise: 40,
-            onShow: () => ref.read(audioProvider).play(Sfx.rewardFlip),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Press(
-                child: GestureDetector(
-                  onTap: () => _select(id),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      PickCard(
-                        picked: _picked == id,
-                        dimmed: _picked != null && _picked != id,
-                        taking: _taking && _picked == id,
-                        accent: Palette.lacquer,
-                        child: TalismanTile(id: id, badgeSize: 52),
-                      ),
-                      Positioned.fill(
-                        child: InkBurst(
-                          trigger: _picked == id ? _burst : 0,
-                          colors: [
-                            talismanColor(data.talisman(id)),
-                            Palette.gold,
-                            Colors.white,
-                          ],
-                          count: 36,
-                          radius: 160,
+        // En pantallas bajas los talismanes se desplazan y Confirmar queda fijo.
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              clipBehavior: Clip.none,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                for (final (i, id) in widget.options.indexed)
+                  StaggerIn(
+                    index: i,
+                    delay: const Duration(milliseconds: 150),
+                    step: const Duration(milliseconds: 160),
+                    rise: 40,
+                    onShow: () => ref.read(audioProvider).play(Sfx.rewardFlip),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: low ? 3 : 6),
+                      child: Press(
+                        child: GestureDetector(
+                          onTap: () => _select(id),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              PickCard(
+                                picked: _picked == id,
+                                dimmed: _picked != null && _picked != id,
+                                taking: _taking && _picked == id,
+                                accent: Palette.lacquer,
+                                child: TalismanTile(id: id, badgeSize: 52),
+                              ),
+                              Positioned.fill(
+                                child: InkBurst(
+                                  trigger: _picked == id ? _burst : 0,
+                                  colors: [
+                                    talismanColor(data.talisman(id)),
+                                    Palette.gold,
+                                    Colors.white,
+                                  ],
+                                  count: 36,
+                                  radius: 160,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
-        const SizedBox(height: 12),
+        ),
+        SizedBox(height: low ? 0 : 12),
         SizedBox(
           height: 40,
           child: _taking && _picked != null
@@ -185,7 +198,6 @@ class _TalismanChoiceState extends ConsumerState<TalismanChoice> {
                 )
               : null,
         ),
-        const Spacer(),
         SizedBox(
           width: double.infinity,
           child: FilledButton(

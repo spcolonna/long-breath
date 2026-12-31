@@ -1071,6 +1071,7 @@ class _CardsLootState extends ConsumerState<_CardsLoot> {
                 backgroundColor: Palette.surface.withValues(alpha: 0.9),
                 foregroundColor: Palette.text,
                 textStyle: const TextStyle(
+                  fontFamily: Fonts.body,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
