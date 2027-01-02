@@ -102,7 +102,7 @@ class _Arena extends StatelessWidget {
     final top = MediaQueryData.fromView(View.of(context)).padding.top;
     return LayoutBuilder(
       builder: (context, box) {
-        final low = MediaQuery.sizeOf(context).height < 740;
+        final low = lowScreen(MediaQuery.sizeOf(context));
         final heroH = math.min(box.maxHeight * 0.62, box.maxWidth * 0.54);
         final heroW = heroH * 2 / 3;
         final heroLeft = -heroW * 0.12;
@@ -182,7 +182,12 @@ class _Arena extends StatelessWidget {
               children: [
                 for (final slot in slots)
                   Expanded(
-                    child: _EnemyStage(slot: slot, fx: fx),
+                    child: _EnemyStage(
+                      slot: slot,
+                      fx: fx,
+                      // Con la sala arriba ya hay aire sobre el globo.
+                      tight: trial.shown && slots.length == 1,
+                    ),
                   ),
               ],
             ),

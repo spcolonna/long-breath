@@ -1,7 +1,14 @@
 part of '../combat_screen.dart';
 
 class _EnemyStage extends ConsumerWidget {
-  const _EnemyStage({required this.slot, required this.fx});
+  const _EnemyStage({
+    required this.slot,
+    required this.fx,
+    this.tight = false,
+  });
+
+  /// El globo sube del todo, para dejarle el alto a la figura.
+  final bool tight;
 
   final _EnemySlot slot;
   final _ArenaFx fx;
@@ -16,6 +23,13 @@ class _EnemyStage extends ConsumerWidget {
     // La guía del tutorial señala al primero (nunca hay dos en las lecciones).
     Widget anchor(String id, Widget child) =>
         slot.index == 0 ? TutorialAnchor(id: id, child: child) : child;
+    final bubbleTop = slot.pair
+        ? 46.0
+        : tight
+        ? 0.0
+        : 16.0;
+    // Arriba del todo comparte renglón con el cartel de la sala.
+    final bubbleInset = EdgeInsets.only(left: tight ? 16 : 0);
     final aimed = slot.pair && slot.targeted && !foe.dying;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -28,7 +42,7 @@ class _EnemyStage extends ConsumerWidget {
       Column(
       children: [
         // Con dos, los globos bajan un poco: arriba a la derecha está la pausa.
-        SizedBox(height: slot.pair ? 46 : 16),
+        SizedBox(height: bubbleTop),
         IgnorePointer(
           child: Visibility(
             visible: false,
@@ -37,28 +51,30 @@ class _EnemyStage extends ConsumerWidget {
             maintainState: true,
             child: foe.dying
                 ? const SizedBox(height: 50)
-                : _IntentBubble(iv: slot.intent, compact: slot.pair),
+                : Padding(
+                    padding: bubbleInset,
+                    child: _IntentBubble(
+                      iv: slot.intent,
+                      compact: slot.pair,
+                    ),
+                  ),
           ),
         ),
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
-              // Apoyado abajo y con aire arriba: la cabeza no llega al
-              // globo de intención.
-              // Con poco alto el enemigo no baja de un mínimo: crece hacia
-              // arriba, debajo del globo.
+              // Apoyado abajo y con aire arriba. Con poco alto usa ese aire,
+              // pero nunca se mete bajo el globo: la cabeza se ve siempre.
               final fit = math.min(
                 math.min(box.maxHeight - 16, slot.pair ? 220.0 : 260.0),
                 box.maxWidth * 1.15,
               );
-              // Sin pasarse más de 24 px: la cabeza no se esconde
-              // entera bajo el globo.
               final size = math.min(
                 math.max(
                   fit,
                   math.min(slot.pair ? 112.0 : 150.0, box.maxWidth * 1.1),
                 ),
-                box.maxHeight + 24,
+                box.maxHeight + 4,
               );
               return OverflowBox(
                 alignment: Alignment.bottomCenter,
@@ -416,13 +432,14 @@ class _EnemyStage extends ConsumerWidget {
         ),
       ],
       ),
-      // El globo va adelante: si falta lugar, tapa apenas la cabeza en vez
-      // de achicar al enemigo.
+      // El globo va adelante de la figura.
       Positioned(
-        top: slot.pair ? 46 : 16,
+        top: bubbleTop,
         left: 0,
         right: 0,
-        child: Center(
+        child: Padding(
+          padding: bubbleInset,
+          child: Center(
           child: anchor(
               'intent',
               AnimatedSwitcher(
@@ -452,6 +469,7 @@ class _EnemyStage extends ConsumerWidget {
                       ),
               ),
             ),
+          ),
         ),
       ),
       ],
@@ -574,8 +592,14 @@ class _WavePips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 5),
+    // Sobre papel: suelto se perdía contra el paisaje.
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+      decoration: BoxDecoration(
+        color: Palette.surface.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -608,7 +632,7 @@ class _WavePips extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               t.waveNext,
-              style: const TextStyle(fontSize: 10.5, color: Palette.textDim),
+              style: const TextStyle(fontSize: 11, color: Palette.text),
             ),
             for (final d in reserve)
               Container(

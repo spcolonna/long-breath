@@ -182,7 +182,7 @@ class GameScrollBehavior extends MaterialScrollBehavior {
 /// Hasta cuánto sigue el juego a la letra agrandada del sistema. Las cartas y
 /// el combate son un tablero de tamaño fijo: más de esto se sale de lugar.
 /// En pantallas bajas (iPhone SE) no sobra alto para agrandar.
-double maxTextScale(Size screen) => screen.height < 740 ? 1.0 : 1.15;
+double maxTextScale(Size screen) => lowScreen(screen) ? 1.0 : 1.15;
 
 /// Tope de letra ([maxTextScale]) para todo lo que cuelga de [child].
 Widget capTextScale(BuildContext context, Widget child) =>
@@ -234,3 +234,6 @@ Color rankColor(EnemyRank r) => switch (r) {
   EnemyRank.elite => Palette.structure,
   EnemyRank.boss => Palette.lacquer,
 };
+
+/// Teléfono bajo (iPhone SE): el combate ajusta los aires para que entre todo.
+bool lowScreen(Size size) => size.height < 740;

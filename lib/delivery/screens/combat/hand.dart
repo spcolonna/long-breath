@@ -269,7 +269,8 @@ class _Leaving {
 
 /// Posición de cada carta en el abanico.
 class _Fan {
-  _Fan(this.n, double width) {
+  _Fan(this.n, double width, {this.low = false}) {
+    final maxW = maxWidth(low);
     final avail = width - 24;
     // Un poco más grandes que lo que entra justo: se solapan apenas y el
     // arte se aprecia mejor.
@@ -281,8 +282,15 @@ class _Fan {
     left0 = (width - total) / 2;
   }
 
-  /// Ancho máximo de una carta en la mano.
-  static const maxW = 100.0;
+  /// Ancho máximo de una carta en la mano. En un teléfono bajo es menor: con
+  /// cinco cartas miden igual, y el alto que sobraba es para el rival.
+  static double maxWidth(bool low) => low ? 80 : 100;
+
+  /// Alto de la mano: fijo, así la arena no salta al cambiar las cartas.
+  static double areaHeight(bool low) =>
+      maxWidth(low) * 1.5 + (low ? 16 : 28);
+
+  final bool low;
 
   final int n;
   late final double w;
@@ -293,7 +301,7 @@ class _Fan {
   double left(int i) => left0 + step * i;
   double angle(int i) => n <= 1 ? 0.0 : (i - _mid) * 0.05;
   double top(int i, bool isSelected) =>
-      16 + (isSelected ? -10.0 : (i - _mid).abs() * 3);
+      (low ? 8 : 16) + (isSelected ? -10.0 : (i - _mid).abs() * 3);
 
   /// Aumento de la carta seleccionada.
   static const zoom = 1.75;
@@ -306,6 +314,7 @@ class _HandAreaState extends ConsumerState<_HandArea> {
   Set<int> _known = {};
   final _leaving = <_Leaving>[];
   double _width = 0;
+  bool _low = false;
   int _leaveId = 0;
   int? _denyUid;
   int _denyKey = 0;
@@ -315,7 +324,7 @@ class _HandAreaState extends ConsumerState<_HandArea> {
     super.didUpdateWidget(old);
     _known = {for (final c in old.hand) c.uid};
     final now = {for (final c in widget.hand) c.uid};
-    final fan = _Fan(old.hand.length, _width);
+    final fan = _Fan(old.hand.length, _width, low: _low);
     var gone = 0;
     for (final (i, c) in old.hand.indexed) {
       if (now.contains(c.uid)) continue;
@@ -375,9 +384,10 @@ class _HandAreaState extends ConsumerState<_HandArea> {
     return LayoutBuilder(
       builder: (context, box) {
         _width = box.maxWidth;
-        final fan = _Fan(hand.length, box.maxWidth);
+        _low = lowScreen(MediaQuery.sizeOf(context));
+        final fan = _Fan(hand.length, box.maxWidth, low: _low);
         return SizedBox(
-          height: _Fan.maxW * 1.5 + 28, // fija: la arena no salta al cambiar la mano
+          height: _Fan.areaHeight(_low),
           child: Stack(
             clipBehavior: Clip.none,
             children: [

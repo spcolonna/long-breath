@@ -113,6 +113,21 @@ void main() {
                 }
               }
             }
+            // El rival se ve entero: ni bajo el globo ni aplastado.
+            final globes = named('_IntentBubble').toList();
+            for (final e in named('EnemySprite')) {
+              final fig = _rect(e);
+              for (final g in globes) {
+                final b = _rect(g);
+                if (b.left >= fig.right || b.right <= fig.left) continue;
+                if (fig.bottom - b.bottom < 60 || b.bottom - fig.top > 10) {
+                  found.add(
+                    '$name · RIVAL TAPADO · figura ${fig.top.round()}-'
+                    '${fig.bottom.round()} · globo hasta ${b.bottom.round()}',
+                  );
+                }
+              }
+            }
             // Textos que terminan en puntos suspensivos.
             for (final e in find.byType(RichText).evaluate()) {
               final p = e.renderObject;

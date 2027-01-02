@@ -49,8 +49,9 @@ class _ActionBar extends ConsumerWidget {
       );
     }
 
+    final low = lowScreen(MediaQuery.sizeOf(context));
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      padding: EdgeInsets.fromLTRB(12, 4, 12, low ? 8 : 12),
       child: Row(
         children: [
           TutorialAnchor(
